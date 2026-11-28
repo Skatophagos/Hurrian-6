@@ -2,8 +2,7 @@
 
 An interactive page for the Hurrian hymn h.6 from Ugarit (RS 15.30 + 15.49 + 17.387). It sets the major readings of the notation side by side and lets you hear them on a nine-string lyre.
 
-**Open it:** <https://skatophagos.github.io/Hurrian-Hymn-6-Interpretation/>
-(中文版：<https://skatophagos.github.io/Hurrian-Hymn-6-Interpretation/?lang=zh>)
+**Open it:** <https://skatophagos.github.io/Hurrian-6/>
 
 The page is in English and Chinese; switch with the English / 中文 buttons at the top. It is a single self-contained file, [`index.html`](index.html), so you can also download it and open it in any browser.
 
