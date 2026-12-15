@@ -1,5 +1,7 @@
 # Hurrian Hymn h.6: Interpretation workbench
 
+![Hurrian Hymn h.6: the first line of notation in cuneiform, and a nine-string lyre](hurrian-h6-card.png)
+
 An interactive page for the Hurrian hymn h.6 from Ugarit (RS 15.30 + 15.49 + 17.387). It sets the major readings of the notation side by side and lets you hear them on a nine-string lyre.
 
 **Open it:** <https://skatophagos.github.io/Hurrian-6/>
