@@ -16,63 +16,26 @@ S.cfg = Object.assign({}, DEFAULT_CFG, PRESETS[S.preset === 'custom' ? 'krispijn
 if (S.preset === 'custom') { const c = LS.get('cfg', null); if (c) S.cfg = Object.assign({}, DEFAULT_CFG, c); }
 const cfgFull = c => Object.assign({}, DEFAULT_CFG, c);
 const noteName = (cfg, k, s) => helm(noteAt(cfg, k, s));
-const curFreqs = () => freqs(S.cfg, S.k, 0);
+/* the seven strings as they stand now, in cents: set by the listener, or bent by the score where it prints inflections */
+const lineNow = () => S.line === 'all' ? 0 : +S.line;
+const shownTuning = () => { const P = S.playing; return tuningNow(S.real, lineNow(), P && P.kind === 'score' && P.at != null ? P.at : null); };
+const curFreqs = () => freqs(S.real && S.real.bends ? Object.assign({}, S.cfg, { micro: shownTuning().join(',') }) : S.cfg, S.k, 0);
 
-/* ---------------- audio: Karplus–Strong plucked string ---------------- */
+/* ---------------- sound: the harp and the lyre of strings.js ---------------- */
+const SND = { tone: LS.get('tone', 'harp') === 'lyre' ? 'lyre' : 'harp', low: LS.get('low', true) !== false }; // low: an octave below the pitches in which the scholars write, where harps and lyres have their strings
+const STR = makeStrings({ latency: 0.025, hall: 0.3, tone: () => SND.tone, gain: () => SND.tone === 'harp' ? 0.8 : 1 }); // a short buffer, so that a string answers the finger at once, and little of the hall and the open strings, so that a reading can be followed
+const bright = () => SND.tone === 'harp' ? 0.95 : 0.75;
+const octaveOf = (cfg, k) => SND.low && Math.min(...freqs(cfg, k, 0).slice(1, 10)) >= 130 ? 0.5 : 1; // a reading that is low as it is stays where it is
 const AU = {
-  ctx: null, out: null, cache: new Map(), live: new Set(),
-  ensure() {
-    if (!S.sound) return null;
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; }
-    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-    let ctx; try { ctx = new C({ latencyHint: 0.025, sampleRate: 32000 }); } catch (e) { ctx = new C(); } this.ctx = ctx; // nothing here lies above 7 kHz, and a lower rate saves a third of the work; the buffer is short, so that a string answers the finger at once
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.25; comp.connect(ctx.destination);
-    const master = ctx.createGain(); master.gain.value = 0.62;
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 55;
-    const b1 = ctx.createBiquadFilter(); b1.type = 'peaking'; b1.frequency.value = 230; b1.Q.value = 1.1; b1.gain.value = 4;
-    const b2 = ctx.createBiquadFilter(); b2.type = 'peaking'; b2.frequency.value = 1400; b2.Q.value = 0.9; b2.gain.value = 2.5;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6800;
-    master.connect(hp); hp.connect(b1); b1.connect(b2); b2.connect(lp); lp.connect(comp);
-    const conv = ctx.createConvolver(); conv.buffer = this.ir(ctx); const wet = ctx.createGain(); wet.gain.value = 0.2; lp.connect(conv); conv.connect(wet); wet.connect(comp);
-    this.out = master; return ctx;
+  ctx: null, more: 0,
+  ensure(cfg = S.cfg, k = S.k) { if (!S.sound) return null; const first = !this.ctx; this.ctx = STR.ensure(); if (this.ctx) { STR.open(openStrings(cfg, k).map(f => f * octaveOf(cfg, k))); if (first) this.ready(); } return this.ctx; },
+  ready() { const f = curFreqs(), o = octaveOf(S.cfg, S.k); STR.prepare([0, 1, 2].flatMap(take => range(1, 9).map(s => ({ hz: f[s] * o, take })))); }, // the nine strings are made while nobody is waiting for them
+  tune() { if (this.ctx && this.ensure() && !S.playing) this.ready(); }, // the strings, the reading or the pitch have changed
+  pluck(freq, when, vel, s, glideTo) { // a hand on the lyre
+    if (!this.ctx || !freq) return; const o = octaveOf(S.cfg, S.k);
+    STR.pluck({ hz: freq * o, to: glideTo && glideTo * o, v: vel, s: s || 5, b: bright(), take: Math.floor(Math.random() * 3), c: 0, free: true }, when);
   },
-  ir(ctx) {
-    const sr = ctx.sampleRate, len = Math.floor(sr * 1.8), b = ctx.createBuffer(2, len, sr);
-    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4) * (i < sr * 0.012 ? i / (sr * 0.012) : 1); }
-    return b;
-  },
-  ks(freq) {
-    const ctx = this.ctx, sr = 48000, N = Math.max(4, Math.round(sr / freq - 0.5)); // the string itself is made at this rate everywhere, so that it sounds the same everywhere
-    const hit = this.cache.get(N); if (hit) return hit;
-    const f0 = sr / (N + 0.5);
-    const T60 = Math.max(1.0, Math.min(3.3, 3.3 - Math.log2(Math.max(f0, 80) / 80) * 0.55));
-    const len = Math.floor(sr * Math.min(T60 * 1.05, 3.5));
-    const buf = ctx.createBuffer(1, len, sr), y = buf.getChannelData(0);
-    const rho = Math.pow(0.001, 1 / (T60 * f0));
-    let prev = 0; const exc = new Float32Array(N);
-    for (let i = 0; i < N; i++) { prev = prev * 0.42 + (Math.random() * 2 - 1) * 0.58; exc[i] = prev; }
-    const P = Math.max(1, Math.round(N * 0.17));
-    for (let i = 0; i < N; i++) y[i] = exc[i] - (i >= P ? exc[i - P] * 0.85 : 0);
-    for (let i = N; i < len; i++) y[i] = rho * 0.5 * (y[i - N] + (i - N - 1 >= 0 ? y[i - N - 1] : 0));
-    let pk = 0; for (let i = 0; i < Math.min(len, N * 8); i++) pk = Math.max(pk, Math.abs(y[i]));
-    const g = pk > 0 ? 0.9 / pk : 1, fade = Math.floor(sr * 0.06);
-    for (let i = 0; i < len; i++) y[i] *= g * (i > len - fade ? (len - i) / fade : 1);
-    const r = { buf, f0 }; this.cache.set(N, r); return r;
-  },
-  pluck(freq, when, vel, s, glideTo) {
-    const ctx = this.ctx; if (!ctx || !freq) return;
-    const { buf, f0 } = this.ks(freq);
-    const src = ctx.createBufferSource(); src.buffer = buf;
-    src.playbackRate.setValueAtTime(freq / f0, when);
-    if (glideTo) { src.playbackRate.setValueAtTime(freq / f0, when + 0.25); src.playbackRate.exponentialRampToValueAtTime(glideTo / f0, when + 0.85); }
-    const g = ctx.createGain(); g.gain.value = vel;
-    let node = g;
-    if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = ((s || 5) - 5) * 0.06; g.connect(p); node = p; }
-    src.connect(g); node.connect(this.out);
-    src.start(when); this.live.add(src); src.onended = () => this.live.delete(src);
-  },
-  more: 0,
-  stopAll() { clearTimeout(this.more); for (const s of this.live) { try { s.stop(); } catch (e) { /* already stopped */ } } this.live.clear(); }
+  stopAll() { clearTimeout(this.more); STR.hush(); }
 };
 const now = () => (AU.ctx ? AU.ctx.currentTime : 0);
 
@@ -145,7 +108,7 @@ function updateLyreLabels() {
 }
 function stringInfo(s) {
   const f = curFreqs()[s];
-  return `<b>String ${s}</b> · “${esc(STRING_NAMES[s])}” · <b>${esc(noteName(S.cfg, S.k, s))}</b> · ${f.toFixed(1)} Hz`;
+  return `<b>String ${s}</b> · “${esc(STRING_NAMES[s])}” · <b>${esc(noteName(S.cfg, S.k, s))}</b> · ${(f * octaveOf(S.cfg, S.k)).toFixed(1)} Hz`;
 }
 function pluckString(s, vel = 0.8) {
   const ctx = AU.ensure();
@@ -217,28 +180,55 @@ function renderBench() {
   $('#benchTuning').textContent = DICH[tuningName(S.k)].akk;
   const drift = Math.floor(S.k / 7);
   const f1 = helm({ ...parseFrameUI(S.cfg.frame), acc: 0 });
-  $('#benchMeta').innerHTML = `${S.cfg.dir === 'desc' ? 'Descending: string 1 highest' : 'Ascending: string 1 lowest'} · string 1 = ${esc(f1)} in <i>nīd qablim</i>${drift ? ` · ${drift > 0 ? '+' : ''}${drift} apotome` : ''}`;
+  $('#benchMeta').innerHTML = `${S.cfg.dir === 'desc' ? 'Descending: string 1 highest' : 'Ascending: string 1 lowest'} · string 1 = ${esc(f1)} in <i>nīd qablim</i>${octaveOf(S.cfg, S.k) < 1 ? ', sounding an octave lower' : ''}${drift ? ` · ${drift > 0 ? '+' : ''}${drift} apotome` : ''}`;
   const unc = unclearOf(S.k), occ = occurrences({ reading: 'DL' })[unc];
   $('#benchFoot').innerHTML = `<span class="chip carn">unclear: ${esc(DICH[unc].akk)} ${DICH[unc].pair.join('·')}</span><span class="chip">${occ ? `used ${occ.n}× in h.6` : 'never used in h.6'}</span>${S.k !== 0 ? `<button class="btn small" id="benchReset" type="button">Back to nīd qablim</button>` : `<span class="chip gold">the colophon’s tuning</span>`}`;
   const rb = $('#benchReset'); if (rb) rb.onclick = () => setK(0, { strum: true });
-  updateLyreLabels(); renderMicro();
+  updateLyreLabels(); renderMicro(); renderSound(); AU.tune(); askFit();
 }
-/* microtuning: a slider for each of the seven strings; 8 and 9 go with 1 and 2. The notes of the reading stay as they are. */
-const MICRO_SETS = [['', 'fill in …'], ['0,0,0,0,0,0,0', 'none'], ['-68,0,0,-68,0,0,100', 'Dumbrill maqamised, l. 5: e and b 3 commas flat, f sharp'], ['0,0,0,0,0,113,0', 'Dumbrill maqamised, l. 9: g 5 commas sharp']];
-const cTxt = c => `${c > 0 ? '+' : c < 0 ? '−' : ''}${Math.abs(c)}¢`;
+/* Microtuning: a slider for each of the seven strings; 8 and 9 go with 1 and 2. The notes of the reading stay as they are.
+   A score that prints inflections fills the sliders by itself: at rest they show the line chosen for playing (the first, if
+   all are), while it plays they follow the score. A string that is moved by hand keeps its place for the whole piece; what
+   the score prints for it is then left out, so that the two are never added up. */
+const MICRO_TXT = { name: 'Microtuning', score: l => `Microtuning (score, l. ${l})`, colon: ': ', comma: ', ', print: 'as printed in the score', hand: 'set by hand' };
+const MICRO_SETS = [['0,0,0,0,0,0,0', 'none'], ['-68,0,0,-68,0,0,100', 'Dumbrill maqamised, l. 5: e and b 3 commas flat, f sharp'], ['0,0,0,0,0,113,0', 'Dumbrill maqamised, l. 9: g 5 commas sharp']];
+const cTxt = c => { c = Math.round(c); return `${c > 0 ? '+' : c < 0 ? '−' : ''}${Math.abs(c)}¢`; };
+let microAt = '';
 function renderMicro() {
-  const m = microOf(S.cfg), any = m.some(x => x);
-  $('#microSum').textContent = any ? `Microtuning: ${m.map((c, i) => c ? `${i + 1} ${cTxt(c)}` : '').filter(Boolean).join(', ')}` : 'Microtuning';
-  $('#microGrid').innerHTML = m.map((c, i) => `<label><span>${i + 1}${i < 2 ? ' · ' + (i + 8) : ''}</span><b>${esc(noteName(S.cfg, S.k, i + 1))}</b><input type="range" min="-120" max="120" step="1" value="${c}" data-i="${i}" aria-label="String ${i + 1}, cents"><output>${cTxt(c)}</output></label>`).join('');
-  $('#microSet').innerHTML = MICRO_SETS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+  const m = shownTuning(), own = microSet(S.cfg), printed = !!S.real.bends, all = own.every(x => x != null);
+  $('#microGrid').innerHTML = m.map((c, i) => `<label class="${printed && own[i] == null ? 'by-score' : ''}"><span>${i + 1}${i < 2 ? ' · ' + (i + 8) : ''}</span><b>${esc(noteName(S.cfg, S.k, i + 1))}</b><input type="range" min="-120" max="120" step="1" value="${Math.round(c)}" data-i="${i}" aria-label="String ${i + 1}, cents"><output>${cTxt(c)}</output></label>`).join('');
+  const o = [...(printed ? [['print', MICRO_TXT.print]] : []), ...MICRO_SETS], cur = printed && own.every(x => x == null) ? 'print' : !printed && !own.some(x => x) ? MICRO_SETS[0][0] : all && o.some(([v]) => v === own.join(',')) ? own.join(',') : '';
+  $('#microSet').innerHTML = (cur ? '' : `<option value="">${MICRO_TXT.hand}</option>`) + o.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`).join('');
+  $('#microHint').hidden = !printed; microAt = m.join(','); microSum(m);
 }
-function setMicro(a, live) { // keeps the notes, a published score included
-  S.cfg.micro = a.some(x => x) ? a.join(',') : ''; S.preset = 'custom'; LS.set('preset', 'custom'); LS.set('cfg', S.cfg); recompute();
-  if (live) return; renderBench(); renderScore();
+function microSum(m) { // the heading, which says the most important even when the panel is shut
+  const t = m.map((c, i) => Math.round(c) ? `${i + 1}\u00a0${cTxt(c)}` : '').filter(Boolean).join(MICRO_TXT.comma), byScore = S.real.bends && microSet(S.cfg).some(x => x == null);
+  $('#microSum').textContent = (byScore ? MICRO_TXT.score(LINE_NUMS[S.playing && S.playing.li != null ? S.playing.li : lineNow()]) : MICRO_TXT.name) + (t ? MICRO_TXT.colon + t : '');
 }
-$('#microGrid').addEventListener('input', ev => { const i = +ev.target.dataset.i, a = microOf(S.cfg); let v = +ev.target.value; if (Math.abs(v) < 4) v = 0; a[i] = v; ev.target.nextElementSibling.textContent = cTxt(v); setMicro(a, true); });
-$('#microGrid').addEventListener('change', ev => { const i = +ev.target.dataset.i; setMicro(microOf(S.cfg)); pluckString(i + 1); const e = $(`#microGrid [data-i="${i}"]`); if (e) e.focus(); });
-$('#microSet').onchange = () => { const v = $('#microSet').value; if (v) { stopPlayback(); setMicro(v.split(',').map(Number)); if (AU.ctx) [1, 2, 3, 4, 5, 6, 7].forEach((s, j) => { AU.pluck(curFreqs()[s], AU.ctx.currentTime + .05 + j * .16, .7, s); vibrateAt(s, AU.ctx.currentTime + .05 + j * .16, .7); }); } };
+function followMicro() { // while a score with inflections plays: the sliders go with it
+  if (!S.real.bends) return; const m = shownTuning(), id = m.join(',') + (S.playing ? S.playing.li : ''); if (id === microAt) return; microAt = id;
+  m.forEach((c, i) => { const e = $(`#microGrid [data-i="${i}"]`); if (e && +e.value !== Math.round(c)) { e.value = Math.round(c); e.nextElementSibling.textContent = cTxt(c); } }); microSum(m);
+}
+function setMicro(a, live) { // a: seven numbers, or null for a string that stays with the reading. Keeps the notes, a published score included
+  if (!S.real.bends && !a.some(x => x)) a = [];
+  S.cfg.micro = a.some(x => x != null) ? a.map(x => x == null ? '' : x).join(',') : '';
+  const same = PRESET_ORDER.find(k => JSON.stringify(cfgFull(PRESETS[k].cfg)) === JSON.stringify(S.cfg)); S.preset = same || 'custom'; LS.set('preset', S.preset); if (!same) LS.set('cfg', S.cfg); recompute();
+  if (live) { microSum(shownTuning()); return; } renderBench(); renderScore();
+}
+$('#microGrid').addEventListener('input', ev => { const i = +ev.target.dataset.i, a = microSet(S.cfg); let v = +ev.target.value; if (Math.abs(v) < 4) v = 0; a[i] = v; ev.target.nextElementSibling.textContent = cTxt(v); ev.target.closest('label').classList.remove('by-score'); setMicro(a, true); });
+$('#microGrid').addEventListener('change', ev => { const i = +ev.target.dataset.i; setMicro(microSet(S.cfg)); if (!S.playing) pluckString(i + 1); const e = $(`#microGrid [data-i="${i}"]`); if (e) e.focus(); });
+$('#microSet').onchange = () => { const v = $('#microSet').value; if (!v) return; setMicro(v === 'print' ? [] : v.split(',').map(Number)); if (AU.ctx && !S.playing) [1, 2, 3, 4, 5, 6, 7].forEach((s, j) => { AU.pluck(curFreqs()[s], AU.ctx.currentTime + .05 + j * .16, .7, s); vibrateAt(s, AU.ctx.currentTime + .05 + j * .16, .7); }); };
+/* instrument and pitch */
+function renderSound() { $('#toneSel').value = SND.tone; $('#lowSel').value = SND.low ? '1' : '0'; }
+$('#toneSel').onchange = () => { stopPlayback(); AU.stopAll(); SND.tone = $('#toneSel').value; LS.set('tone', SND.tone); STR.volume(); AU.tune(); strum(); };
+$('#lowSel').onchange = () => { stopPlayback(); AU.stopAll(); SND.low = $('#lowSel').value === '1'; LS.set('low', SND.low); renderBench(); strum(); };
+/* The lyre column scrolls by itself. Its height is what is left of the window below its upper edge, so that its last line can
+   always be reached, wherever the page stands. */
+const BENCH = document.querySelector('.bench'), WIDE = matchMedia('(min-width:981px)'); let benchQ = 0;
+function fitBench() { benchQ = 0; BENCH.style.maxHeight = WIDE.matches ? Math.max(260, innerHeight - Math.max(14, BENCH.getBoundingClientRect().top) - 14) + 'px' : ''; }
+const askFit = () => { if (!benchQ) benchQ = requestAnimationFrame(fitBench); };
+addEventListener('scroll', askFit, { passive: true }); addEventListener('resize', askFit);
+$('#micro').addEventListener('toggle', () => { fitBench(); if ($('#micro').open && BENCH.scrollHeight > BENCH.clientHeight) BENCH.scrollTo({ top: BENCH.scrollTop + $('#micro').getBoundingClientRect().top - BENCH.getBoundingClientRect().top - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
 function parseFrameUI(fr) { return { L: 'CDEFGAB'.indexOf(fr[0]), o: parseInt(fr.slice(1), 10) }; }
 $('#soundBtn').onclick = () => {
   S.sound = !S.sound; LS.set('sound', S.sound);
@@ -321,8 +311,8 @@ function applyPreset(key) {
   S.preset = key; LS.set('preset', key);
   S.cfg = cfgFull(PRESETS[key].cfg); S.sel = null;
   animateYoke(S.cfg.dir);
-  setK(0, { quiet: true });
-  recompute(); renderBench(); renderScore();
+  recompute(); setK(0, { quiet: true }); renderScore();
+  if (S.real.bends && WIDE.matches) $('#micro').open = true; // the tuning of the score is to be seen at once
 }
 function setCfg(key, val) {
   stopPlayback();
@@ -345,8 +335,9 @@ function summaryChips(cfg) {
   if (c.use89) out.push(`<span class="chip">strings 8–9</span>`);
   if (c.double) out.push(`<span class="chip">octave doubling</span>`);
   if (c.temper && c.temper !== 'pyth') out.push(`<span class="chip carn">just tuning (Hagel)</span>`);
-  if (c.pub && PUB[c.pub] && /[#b]\d/.test(JSON.stringify(PUB[c.pub].lines || ''))) out.push(`<span class="chip carn">notes bent by commas, as printed</span>`);
-  if (c.micro && microOf(c).some(x => x)) out.push(`<span class="chip carn">strings microtuned</span>`);
+  const own = microSet(c), prints = c.pub && PUB[c.pub] && /[#b]\d/.test(JSON.stringify(PUB[c.pub].lines || ''));
+  if (prints) out.push(own.some(x => x == null) ? `<span class="chip carn">notes bent by commas, as printed</span>` : `<span class="chip">printed inflections left out</span>`);
+  if (own.some(x => x)) out.push(`<span class="chip carn">strings microtuned</span>`);
   if (c.tenRest) out.push(`<span class="chip">10 = pause</span>`);
   if (c.tenAs) out.push(`<span class="chip">10 = ${c.tenAs} units</span>`);
   if (c.vitale) out.push(`<span class="chip">duple frame</span>`);
@@ -427,7 +418,7 @@ function apparatus(li, si) {
   return Object.keys(READINGS).map(code => {
     const s = READINGS[code].lines[li] && READINGS[code].lines[li][si];
     if (!s) return '';
-    const d = READINGS.DL.lines[li][si], diff = d[0] !== s[0] || parseNum(d[1]).d !== parseNum(s[1]).d;
+    const d = READINGS.DL.lines[li][si], diff = !d || d[0] !== s[0] || parseNum(d[1]).d !== parseNum(s[1]).d;
     let n = parseNum(s[1]).d; if (code === 'Gi') n = gibsonNum(s);
     return `<span class="${diff ? 'diff' : ''}"><b>${esc(READINGS[code].short)}</b><i>${esc(s[2])}</i> ${esc(n === '—' ? '' : n)}</span>`;
   }).join('');
@@ -541,25 +532,28 @@ function renderScore() {
   if (S.sel != null && S.real.units[S.sel]) inspect(S.sel); else $('#insp').hidden = true;
 }
 $('#bpm').oninput = () => { S.bpm = +$('#bpm').value; $('#bpmOut').textContent = S.bpm; LS.set('bpm', S.bpm); renderLineSel(); renderRoll(); };
-$('#lineSel').onchange = () => { S.line = $('#lineSel').value; };
+$('#lineSel').onchange = () => { S.line = $('#lineSel').value; if (S.real.bends && !S.playing) renderMicro(); };
 $('#cfToggle').onchange = () => { S.showCf = $('#cfToggle').checked; LS.set('cf', S.showCf); $('#tiles').classList.toggle('no-cf', !S.showCf); };
 $('#playBtn').onclick = () => { if (S.playing && S.playing.kind === 'score') stopPlayback(); else play(S.line === 'all' ? 'all' : +S.line); };
 
 /* ---------------- playback ---------------- */
 const VEL = { dyad: 0.55, note: 0.78, emb: 0.55, drone: 0.32, aud: 0.65 };
 function schedule(evs, t0, cfg, k) {
-  const ctx = AU.ensure(); const spb = 60 / S.bpm; const start = (ctx ? ctx.currentTime : 0) + 0.12; const fr = freqs(cfg, k, 0);
-  if (!ctx) return { start, spb, ctx };
-  const notes = [];
+  const ctx = AU.ensure(cfg, k), spb = 60 / S.bpm; if (!ctx) return { start: 0, spb, ctx };
+  const place = new Map(S.real.events.map((e, i) => [e, i])); // place: the reading on the page is played as it is tuned at the moment, so that a string can be moved while it sounds; the small players of the other tabs keep to theirs
+  const pitch = n => { const own = n.i != null && S.real.events[n.i], c = own ? S.cfg : cfg, e = own || n.e, fr = freqs(c, own ? S.k : k, 0); return Math.pow(2, (e.oct || 0) + (e.c ? e.c[n.j] / 1200 : 0)) * octaveOf(c, own ? S.k : k) * (e.sharp7 && n.s === 7 ? fr[4] * Math.pow(2, (c.dir === 'desc' ? -1 : 1) * 498.045 / 1200) : freqAt(fr, c, n.s)); };
+  const notes = [], on = evs.filter(e => e.kind !== 'rest' && e.kind !== 'drone').map(e => e.t).sort((a, b) => a - b);
   for (const e of evs) {
     if (e.kind === 'rest') continue;
-    const when = start + (e.t - t0) * spb;
-    e.s.forEach((s, j) => { let f = freqAt(fr, cfg, s); if (e.sharp7 && s === 7) f = fr[4] * Math.pow(2, (cfg.dir === 'desc' ? -1 : 1) * 498.045 / 1200); if (e.oct) f *= Math.pow(2, e.oct); if (e.c) f *= Math.pow(2, e.c[j] / 1200); notes.push({ f, w: when + j * 0.013, v: VEL[e.kind] * (e.s.length > 2 ? 0.85 : 1), s, q: e.kind === 'drone' ? 0.4 : 0.75 }); });
+    const at = (e.t - t0) * spb, nx = on.find(t => t > e.t + 1e-9), gap = ((nx === undefined ? e.t + e.d : nx) - e.t) * spb;
+    const quick = e.s.length > 1 || e.kind === 'drone' ? 0 : Math.max(0, Math.min(1, (0.6 - gap) / 0.4)), light = Math.pow(10, -3.5 * quick / 20); // a hand that hurries plucks lightly: single notes a fifth of a second apart are 3.5 dB softer, and duller
+    e.s.forEach((s, j) => { const n = { at, off: j * 0.013, e, i: place.get(e), j, v: VEL[e.kind] * (e.s.length > 2 ? 0.85 : 1) * light * (e.w ? e.w[j] : 1), s, b: bright() - 0.16 * quick, take: Math.floor(Math.random() * 3), c: 0, vis: e.kind === 'drone' ? 0.4 : 0.75 }; n.hz = pitch(n); notes.push(n); });
   }
-  notes.sort((a, b) => a.w - b.w); let i = 0; clearTimeout(AU.more);
+  STR.octaves(notes); notes.sort((a, b) => a.at + a.off - b.at - b.off); for (const n of notes.slice(0, 4)) STR.string(n.hz, n.take, SND.tone); STR.prepare(notes); // the first strings are ready before the first stroke, the rest are made on the way
+  const start = ctx.currentTime + 0.12; let i = 0; clearTimeout(AU.more);
   const feed = () => { // the strings are handed over shortly before they sound: a whole piece at once would keep hundreds of idle nodes busy
     const till = ctx.currentTime + (document.hidden ? 3 : 1.2);
-    for (; i < notes.length && notes[i].w <= till; i++) { const n = notes[i]; AU.pluck(n.f, n.w, n.v, Math.max(1, Math.min(n.s, 9))); vibrateAt(n.s, n.w, n.q); }
+    for (; i < notes.length && start + notes[i].at + notes[i].off <= till; i++) { const n = notes[i], w = start + n.at + n.off; n.hz = pitch(n); STR.pluck(n, w); vibrateAt(n.s, w, n.vis); }
     if (i < notes.length) AU.more = setTimeout(feed, 200);
   };
   feed(); return { start, spb, ctx };
@@ -584,7 +578,7 @@ function stopPlayback() {
   document.querySelectorAll('.tile.now').forEach(t => t.classList.remove('now'));
   $('#ph').style.visibility = 'hidden';
   document.querySelectorAll('.mph').forEach(l => l.setAttribute('visibility', 'hidden'));
-  if (was) updatePlayBtn();
+  if (was) { updatePlayBtn(); if (S.real.bends) renderMicro(); }
 }
 function updatePlayBtn() { const on = S.playing && S.playing.kind === 'score'; $('#playBtn').innerHTML = on ? '<span class="ico">■</span> Stop' : '<span class="ico">▶</span> Play'; }
 function tickPlayback() {
@@ -592,6 +586,7 @@ function tickPlayback() {
   const beat = P.t0 + (AU.ctx.currentTime - P.start) / P.spb;
   if (beat > P.t1 + 0.6) { stopPlayback(); return; }
   if (P.kind === 'score') {
+    if (S.real.bends) { P.at = beat; const l = S.real.lineSpans.findIndex(x => beat >= x.start - 1e-6 && beat < x.end - 1e-6); if (l >= 0) P.li = l; followMicro(); }
     const ph = $('#ph');
     if (ph && beat >= P.t0) { const x = beat * S.ppb; ph.style.transform = `translateX(${x}px)`; ph.style.visibility = 'visible'; const sc = $('#rollScroll'); if (!P.unitOnly && (x > sc.scrollLeft + sc.clientWidth * 0.75 || x < sc.scrollLeft)) { sc.style.scrollBehavior = 'auto'; sc.scrollLeft = x - sc.clientWidth * 0.25; } }
     const ev = S.real.events; let lo2 = 0, hi2 = ev.length - 1, hit = -1; while (lo2 <= hi2) { const m = (lo2 + hi2) >> 1; if (ev[m].t <= beat) { hit = m; lo2 = m + 1; } else hi2 = m - 1; }
@@ -937,7 +932,7 @@ function playMini(key) {
 }
 function renderCmp() {
   const rows = PRESET_ORDER.map(key => { const P = PRESETS[key], c = cfgFull(P.cfg); return `<tr><td>${esc(P.name)} ${esc(P.year)}</td><td>${esc(READINGS[c.reading].name)}</td><td>${c.dir === 'desc' ? 'descending' : 'ascending'}</td><td>${esc(MODE_TXT[c.mode])}${c.mode === 'run' ? ` (${esc(PATH_TXT[c.path])})` : ''}</td><td>${c.mode === 'tab' ? 'left open' : esc(NUM_TXT[c.num].replace('numeral = ', ''))}</td><td>${c.use89 ? 'yes' : 'no'}</td><td>${esc(helm({ ...parseFrameUI(c.frame), acc: 0 }))}</td></tr>`; }).join('');
-  $('#cmp').innerHTML = `<thead><tr><th>Reading</th><th>Edition used</th><th>String 1 is</th><th>A term sounds as</th><th>The numeral counts</th><th>8–9</th><th>String 1</th></tr></thead><tbody>${rows}</tbody>`;
+  $('#cmp').innerHTML = `<thead><tr><th>Reading</th><th>Edition used</th><th>String order</th><th>A term sounds as</th><th>The numeral counts</th><th>8–9</th><th>String 1</th></tr></thead><tbody>${rows}</tbody>`;
 }
 function renderNotModelled() {
   $('#notModelled').innerHTML = `
@@ -1196,14 +1191,15 @@ function renderSigns() {
 $('#sgTr').onchange = () => { SA.tr = $('#sgTr').checked; LS.set('sgTr', SA.tr); document.querySelectorAll('#view-signs .facs-clay').forEach(c => c.classList.toggle('no-tr', !SA.tr)); requestAnimationFrame(drawCracks); };
 
 /* ---------------- Appendix B: the other pieces ---------------- */
-const FB = { rule: String(LS.get('frRule', 'west')).replace('hagel98', 'hagel'), qual: null, singles: null, text: LS.get('frText', 'L') };
+const FB = { rule: String(LS.get('frRule', 'west')).replace('hagel98', 'hagel'), qual: null, singles: null, text: LS.get('frText', 'L'), gaps: ['asis', 'join', 'improv'].includes(LS.get('frGaps', 'asis')) ? LS.get('frGaps', 'asis') : 'asis', take: 0, byRule: false };
 /* the fragment as read in the chosen edition: Laroche 1955/1968 where he transliterates it, otherwise Dumbrill 2005 */
-function fx(f) { const L = FB.text === 'L' && LAR[f.id]; return L ? Object.assign({}, f, { mus: L.mus, west: '', lar: L }) : Object.assign({}, f, { lar: null, noLar: FB.text === 'L' && f.mus.length > 0 }); }
-const HAG_CMP = { 'h.3': 'the same notes, with one more pause, before z[i?', 'h.7': 'plays ša-aš-ša-t[e] 2? once and reads ti-t[i?- as titimišarte', 'h.10': 'holds the last term, ti-ta]r-kab-l[i, for five units', 'h.13': 'passes over Laroche’s queried [ša?-aḫ?-r]i? aš-ḫu-wə 2', 'h.21': 'passes over Laroche’s restored ti-ti-[i-šar-te in l. 6' };
+function fx(f) { return fragText(f, FB.text); }
+const HAG_CMP = { 'h.3': 'pauses once more, before z[i?', 'h.7': 'plays ša-aš-ša-t[e] 2? once and reads ti-t[i?- as titimišarte', 'h.10': 'holds the last term, ti-ta]r-kab-l[i, for five units', 'h.13': 'passes over Laroche’s queried [ša?-aḫ?-r]i? aš-ḫu-wə 2', 'h.21': 'passes over Laroche’s restored ti-ti-[i-šar-te in l. 6' };
 const HAGEL98 = new Set(['h.2', 'h.3', 'h.4', 'h.5', 'h.7', 'h.8', 'h.9', 'h.10', 'h.12', 'h.13', 'h.14', 'h.19', 'h.21', 'h.23', 'h.28', 'RS 19.164 p']); // pieces realised on Hagel’s MANE site
 function frDefaults() { if (!PRESETS[FB.rule] || FB.rule === 'gibson') FB.rule = 'west'; if (FB.qual == null) FB.qual = FB.rule === 'west' ? 'west' : FB.rule === 'hagel' ? 'none' : 'octave'; if (FB.singles == null) FB.singles = FB.rule === 'west'; }
-function frCfg() { frDefaults(); return cfgFull(Object.assign({}, PRESETS[FB.rule].cfg, { reading: 'DL', qual: FB.qual, singles: FB.singles })); }
-function frReal(f) { const cfg = frCfg(), fl = fragLines(f, cfg); return realizeLines(cfg, fl.lines, { lineNums: fl.nums }); }
+const frOpt = () => { frDefaults(); return { rule: FB.rule, text: FB.text, qual: FB.qual, singles: FB.singles, gaps: FB.gaps, take: FB.take, byRule: FB.byRule }; };
+function frCfg() { return cfgFull(pieceCfg(frOpt())); }
+function frReal(f) { return realizePiece(f.id, frOpt()); } // the same function plays the pieces wherever they are played
 function frTile(s, fi, ui) {
   if (s[0] === '|') return `<span class="ft gap" title="the lines are not continuous here">…</span>`;
   const qb = s[4] ? `<span class="qb ${s[4]}" title="${esc(QS[s[4]])}">${s[4] === 'up' ? '↑' : '↓'}</span>` : '';
@@ -1218,7 +1214,7 @@ function frRoll(f, fi, R) {
   const cfg = R.cfg, [lo, hi] = rollRange(R), order = rollOrder(cfg, lo, hi), n = order.length, rh = 64 / n, W = 1000, sc = W / Math.max(1, R.total);
   let g = '';
   for (const m of R.marks) if (m.kind === 'gap') { const x = m.t * sc; g += `<rect x="${x}" y="0" width="${sc}" height="64" fill="url(#frHatch${fi})" opacity=".7"/>`; }
-  for (const e of R.events) { if (e.kind === 'rest') continue; for (const s of e.s) { if (s < lo || s > hi) continue; g += `<rect class="r-${e.kind}${e.sharp7 && s === 7 ? ' r-sharp' : ''}" x="${e.t * sc + 0.5}" y="${order.indexOf(s) * rh + 0.5}" width="${Math.max(3, e.d * sc - 2)}" height="${Math.max(2, rh - 1)}"/>`; } }
+  for (const e of R.events) { if (e.kind === 'rest') continue; for (const s of e.s) { if (s < lo || s > hi) continue; g += `<rect class="r-${e.kind}${e.sharp7 && s === 7 ? ' r-sharp' : ''}${e.fill ? ' r-fill' : ''}" x="${e.t * sc + 0.5}" y="${order.indexOf(s) * rh + 0.5}" width="${Math.max(3, e.d * sc - 2)}" height="${Math.max(2, rh - 1)}"/>`; } }
   g += `<line class="r-ph mph" id="mph-fr${fi}" x1="0" x2="0" y1="0" y2="64" vector-effect="non-scaling-stroke" visibility="hidden"/>`;
   return `<svg viewBox="0 0 ${W} 64" preserveAspectRatio="none" class="fr-roll" aria-label="Realisation of ${esc(f.id)}"><defs><pattern id="frHatch${fi}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1" opacity=".35"/></pattern></defs>${g}</svg>`;
 }
@@ -1229,17 +1225,31 @@ function frNotes(R) {
     if (e.kind === 'drone') continue;
     const u = R.units[e.u]; if (!u) continue;
     const key = u.line; if (!per.has(key)) per.set(key, []);
-    const lab = e.kind === 'rest' ? (u.k === '|' ? '…' : '·') : e.s.map(s => (e.sharp7 && s === 7 ? nm(s).replace(/^([a-g])/i, '$1♯') : nm(s)) + (e.oct ? (e.oct > 0 ? '↑8' : '↓8') : '')).join('+');
-    per.get(key).push(lab);
+    const lab = e.kind === 'rest' ? (e.open ? 'x' : u.k === '|' ? '…' : '·') : e.s.map(s => (e.sharp7 && s === 7 ? nm(s).replace(/^([a-g])/i, '$1♯') : nm(s)) + (e.oct ? (e.oct > 0 ? '↑8' : '↓8') : '')).join('+');
+    per.get(key).push(e.fill ? '⟨' + lab + '⟩' : lab);
   }
   return [...per.entries()].map(([ln, xs]) => { const out = []; let last = null, c = 0; const fl = () => { if (last) out.push(c > 1 ? `${last}×${c}` : last); }; for (const x of xs) { if (x === last) c++; else { fl(); last = x; c = 1; } } fl(); return `<div><span class="mono muted">${ln}</span> ${esc(out.join(' '))}</div>`; }).join('');
+}
+/* Dumbrill 2005 prints eighteen of the pieces in notation: the plate is played as printed, and the card says where it parts from his rules */
+const PLATE_KIND = { open: 'last note left open (x)', low: 'an octave lower', high: 'an octave higher', dur: 'held for another length', none: 'not realised', noline: 'line not on the plate', extra: 'realised, though the text leaves it unread', other: 'other notes' };
+const plateOn = f => FB.rule === 'dumbrill' && FB.gaps === 'asis' && !f.lar && DUM05[f.id];
+function frPlate(f, R) {
+  if (!plateOn(f)) return '';
+  if (!R.plate) return `<p class="muted">His rules from h.6, not his plate. <button type="button" class="btn small" data-byrule="0">Hear Plate ${DUM05[f.id].plate}</button></p>`;
+  const len = d => d === .5 ? '½' : String(d), seq = (a, open, dur) => a.map((e, i) => noteName(R.cfg, 0, e.s) + (dur && i === a.length - 1 ? ` (${len(e.d)})` : '')).join(' ') + (open ? ' x' : '');
+  const X = plateDiff(f.id), more = X.diff.filter(d => d.kinds.join() !== 'open'), only = X.diff.length - more.length;
+  return `<p class="muted">Dumbrill’s own Plate ${X.plate}, note for note, with a crotchet’s rest between the lines; x is his sign for a note he leaves open, a quaver’s rest here.${X.rem ? ' ' + esc(X.rem) : ''} <button type="button" class="btn small" data-byrule="1">Hear his rules instead</button></p>
+          <details class="fr-notes fr-plate"><summary>Plate against rules: ${X.diff.length} of ${X.terms} terms differ${only ? `, ${only} of them only by the open last note` : ''}</summary>${more.map(d => `<div><span class="mono muted">${d.line}</span> <i>${esc(d.tl)}</i> ${esc(seq(d.plate, d.open, d.kinds.includes('dur')) || '–')} <span class="muted">· rules: ${esc(seq(d.rule, false, d.kinds.includes('dur')) || '–')} · ${d.kinds.map(k => PLATE_KIND[k]).join(', ')}</span></div>`).join('') || '<div class="muted">Nothing else.</div>'}</details>`;
 }
 function renderFragments() {
   frDefaults();
   $('#frRule').innerHTML = PRESET_ORDER.filter(k => k !== 'gibson').map(k => `<option value="${k}" ${k === FB.rule ? 'selected' : ''}>${esc(PRESETS[k].name)} ${esc(PRESETS[k].year)}</option>`).join('');
   $('#frQual').value = FB.qual; $('#frSingles').value = String(FB.singles); $('#frText').value = FB.text;
   const cfg = frCfg();
-  $('#frRuleNote').innerHTML = `${esc(PRESETS[FB.rule].name)}’s rules from h.6, applied unchanged: ${esc(cfg.dir === 'desc' ? 'string 1 highest' : 'string 1 lowest')}, ${esc(MODE_TXT[cfg.mode])}${cfg.mode !== 'tab' ? ', ' + esc(NUM_TXT[cfg.num]) : ''}. A lost numeral is played once; a break between unconnected lines is a hatched gap.${FB.rule === 'hagel' ? (FB.text === 'L' ? ' These are the rules of Hagel’s own files, which follow Laroche’s text: signs that cannot be identified are passed over and each line break is a silence of eight units. On this text they reproduce eleven of his sixteen fragment files exactly; the cards say where he departs. The qualifiers change nothing.' : ' Hagel’s own files follow Laroche’s text rather than Dumbrill’s, so they differ in places from these versions; switch the text to Laroche to compare. The qualifiers change nothing.') : ''}`;
+  const GAP_TXT = { asis: 'A lost numeral is played once; a break between unconnected lines is a hatched gap.', join: 'Breaks are passed over: what is left is played straight through, and signs that cannot be read are left out.',
+    improv: `The breaks are filled. Every line is filled up to six terms, the length of the lines of h.6, on the side where its signs break off; a lost line is replaced by one made up (two at most); an unread term by one that fits the signs left of it. The made-up terms follow one another as the terms do on the tablets (${corpus().pairs} successions counted in h.6 and the pieces here), each with a numeral it carries there. They are hatched in the roll and stand in ⟨ ⟩ among the notes: none of this is on a tablet.` };
+  $('#frRuleNote').innerHTML = `${esc(PRESETS[FB.rule].name)}’s rules from h.6, applied unchanged: ${esc(cfg.dir === 'desc' ? 'string 1 highest' : 'string 1 lowest')}, ${esc(MODE_TXT[cfg.mode])}${cfg.mode !== 'tab' ? ', ' + esc(NUM_TXT[cfg.num]) : ''}. ${GAP_TXT[FB.gaps]}${FB.rule === 'hagel' ? (FB.text === 'L' ? (FB.gaps === 'asis' ? ' These are Hagel’s own files, which follow Laroche’s text: signs that cannot be identified are passed over, each line break is a silence of eight units, and the second string of a pair is struck twice as hard as the first. Checked note for note against his sixteen files of the pieces; the cards say where he parts from Laroche. The qualifiers change nothing.' : ' Hagel’s rules on Laroche’s text, without the silences of his own files. The qualifiers change nothing.') : ' Hagel’s own files follow Laroche’s text rather than Dumbrill’s, so they differ in places from these versions; switch the text to Laroche to hear them. The qualifiers change nothing.') : ''}${FB.rule === 'dumbrill' && FB.gaps === 'asis' ? ' Dumbrill 2005 prints eighteen of the pieces in notation. With his text chosen, those plates are played as printed, note for note, whatever is set for the qualifiers and single terms; each card lists where plate and rules part. His Figure 3 sets ešgi low (C d e) and gives titarqabli, titimišarte and zirte a high and a low position: that is why the plates put ešgi, and four times titarqabli, an octave below the rules taken from his h.6.' : ''}`;
+  $('#frGaps').value = FB.gaps; $('#frTake').hidden = FB.gaps !== 'improv';
   // corpus summary
   let P = 0, Sx = 0, Q = 0, QF = 0, WS = 0, WP = 0;
   for (const f of FRAG.map(fx)) { const st = fragStats(f), w = westSteps(f); P += st.p; Sx += st.s; Q += st.q; QF += st.qf; WS += w.steps; WP += w.pairs; }
@@ -1256,8 +1266,7 @@ function renderFragments() {
   // cards
   $('#frList').innerHTML = FRAG.map(fx).map((f, fi) => {
     const has = f.mus.length > 0, R = has ? frReal(f) : null, st = fragStats(f), w = westSteps(f);
-    let ui = 0;
-    const lines = f.mus.map(([n, slots, lab], li) => { const prev = li ? f.mus[li - 1][0] : null; const gap = li && n !== prev + 1; const startU = ui + (gap ? 1 : 0); ui = startU; const tiles = slots.map(s => { const h = frTile(s, fi, ui); ui++; return h; }).join(''); return `${gap ? '<div class="fr-gap" aria-hidden="true"></div>' : ''}<div class="fr-line"><span class="mono">${esc(lab || n)}</span><div class="fr-tiles">${tiles}</div></div>`; }).join('');
+    const lines = f.mus.map(([n, slots, lab], li) => { const prev = li ? f.mus[li - 1][0] : null; const gap = li && n !== prev + 1; const tiles = slots.map((s, si) => frTile(s, fi, li + '.' + si)).join(''); return `${gap ? '<div class="fr-gap" aria-hidden="true"></div>' : ''}<div class="fr-line"><span class="mono">${esc(lab || n)}</span><div class="fr-tiles">${tiles}</div></div>`; }).join('');
     const chips = [];
     if (f.colo && f.colo.composer) chips.push(`<span class="chip lapis">TA ${esc(f.colo.composer)}</span>`);
     if (f.colo && f.colo.scribe) chips.push(`<span class="chip">ŠU ${esc(f.colo.scribe)}</span>`);
@@ -1266,18 +1275,20 @@ function renderFragments() {
     if (!has) chips.push(`<span class="chip">text only</span>`);
     if (f.small) chips.push(`<span class="chip">small fragment</span>`);
     if (f.noLar) chips.push(`<span class="chip" title="Laroche gives this piece in copy only">Dumbrill’s text</span>`);
+    if (DUM05[f.id]) chips.push(`<span class="chip" title="Dumbrill 2005 prints this piece in notation">Dumbrill 2005, Pl. ${DUM05[f.id].plate}</span>`);
     if (HAGEL98.has(f.id)) chips.push(`<a class="chip lapis" href="https://www.oeaw.ac.at/kal/mane/" target="_blank" rel="noopener" title="Stefan Hagel, Music of the Ancient Near East (ÖAW)">Hagel 1998 MIDI ↗</a>`);
     const lyr = f.lyr.filter(x => x !== '');
     return `<article class="fcard" id="fr-${fi}">
       <header><h4>${esc(f.id)}</h4><span class="mono muted">${esc(f.rs || '')}${f.rs ? ' · ' : ''}${f.lar ? `${esc(f.lar.src)}, ${esc(f.lar.ref)}` : `Dumbrill pp. ${esc(f.pg)}`}</span><div class="chips">${chips.join('')}</div></header>
       <div class="fcard-body">
         <div class="fcard-mus">${has ? `<div class="fr-lines">${lines}</div>
-          <div class="fr-play"><button class="btn small" type="button" data-play="${fi}">▶ Play</button><span class="muted">${R.onsets} onset${R.onsets === 1 ? '' : 's'}${w.pairs ? ` · West: ${w.steps}/${w.pairs} steps` : ''}${f.west ? ` · string list <span class="mono">${esc(f.west)}</span>` : ''}</span></div>
+          <div class="fr-play"><button class="btn small" type="button" data-play="${fi}">▶ Play</button><span class="muted">${R.onsets} onset${R.onsets === 1 ? '' : 's'}${R.fills ? ` · ${R.fills} term${R.fills === 1 ? '' : 's'} made up` : ''}${w.pairs ? ` · West: ${w.steps}/${w.pairs} steps` : ''}${f.west ? ` · string list <span class="mono">${esc(f.west)}</span>` : ''}</span></div>
           ${frRoll(f, fi, R)}
           <details class="fr-notes"><summary>Notes as played</summary>${frNotes(R)}</details>` : '<p class="muted">No notation survives.</p>'}</div>
         <div class="fcard-txt">
           <p>${esc(f.note)}</p>
-          ${FB.rule === 'hagel' && f.lar && HAGEL98.has(f.id) ? `<p class="muted">Hagel’s own file: ${HAG_CMP[f.id] ? esc(HAG_CMP[f.id]) + '; otherwise the same as here.' : 'the same notes and silences as here.'}</p>` : ''}
+          ${R ? frPlate(f, R) : ''}
+          ${R && R.own && HAGEL98.has(f.id) ? `<p class="muted">This is Hagel’s own file. ${HAG_CMP[f.id] ? 'Against Laroche’s text it ' + esc(HAG_CMP[f.id]) + '.' : 'It plays Laroche’s text as it stands.'}</p>` : ''}
           ${f.words.length ? `<ul class="fr-words">${f.words.map(([w2, g2, src]) => `<li><i>${esc(w2)}</i>: ${esc(g2)}${src ? ` <span class="muted">(${esc(src)})</span>` : ''}</li>`).join('')}</ul>` : ''}
           ${lyr.length ? `<details class="fr-lyr"${lyr.length <= 4 ? ' open' : ''}><summary>Lyrics, ${lyr.length} line${lyr.length > 1 ? 's' : ''}</summary><ol>${lyr.map(x => `<li><i>${esc(x)}</i></li>`).join('')}</ol></details>` : ''}
           ${f.colo ? `<p class="fr-colo"><span class="kicker">Colophon</span><br><i>${esc(f.colo.text)}</i></p>` : ''}
@@ -1285,14 +1296,15 @@ function renderFragments() {
       </div></article>`;
   }).join('');
   $('#frList').querySelectorAll('[data-play]').forEach(b => b.onclick = () => playFrag(+b.dataset.play));
-  $('#frList').querySelectorAll('button.ft').forEach(b => b.onclick = () => playFrag(+b.dataset.f, +b.dataset.u));
+  $('#frList').querySelectorAll('[data-byrule]').forEach(b => b.onclick = () => { const card = b.closest('.fcard'), id = card.id, y = card.getBoundingClientRect().top; FB.byRule = b.dataset.byrule === '1'; stopPlayback(); renderFragments(); const c = document.getElementById(id); if (c) scrollBy(0, c.getBoundingClientRect().top - y); });
+  $('#frList').querySelectorAll('button.ft').forEach(b => b.onclick = () => playFrag(+b.dataset.f, b.dataset.u));
   $('#frTerms').innerHTML = `<thead><tr><th>Word</th><th>Where, and how it is used</th><th>Readings</th></tr></thead><tbody>${FRAG_TERMS.map(([t, w2, rs]) => `<tr><td><i>${esc(t)}</i></td><td class="wrap">${esc(w2)}</td><td class="wrap">${rs.map(([who, r]) => `<div><b>${esc(who)}</b>: ${esc(r)}</div>`).join('')}</td></tr>`).join('')}</tbody>`;
 }
 function playFrag(fi, unit) {
   stopPlayback();
   const f = fx(FRAG[fi]), R = frReal(f);
   let evs = R.events, t0 = 0, t1 = R.total;
-  if (unit != null) { const u = R.units[unit]; if (!u) return; evs = evs.filter(e => e.u === unit); t0 = u.start; t1 = u.end; if (!evs.length) return; }
+  if (unit != null) { const u = R.units.find(x => x.org === unit); if (!u) return; evs = evs.filter(e => e.u === u.idx); t0 = u.start; t1 = u.end; if (!evs.length) return; }
   const { start, spb, ctx } = schedule(evs, t0, R.cfg, 0);
   if (!ctx) return;
   S.playing = { kind: 'mini', key: 'fr' + fi, start, spb, t0, t1, span: [0, R.total] };
@@ -1302,6 +1314,11 @@ $('#frRule').onchange = () => { FB.rule = $('#frRule').value; LS.set('frRule', F
 $('#frQual').onchange = () => { FB.qual = $('#frQual').value; stopPlayback(); renderFragments(); };
 $('#frText').onchange = () => { FB.text = $('#frText').value; LS.set('frText', FB.text); stopPlayback(); renderFragments(); };
 $('#frSingles').onchange = () => { FB.singles = $('#frSingles').value === 'true'; stopPlayback(); renderFragments(); };
+$('#frGaps').onchange = () => { FB.gaps = $('#frGaps').value; LS.set('frGaps', FB.gaps); stopPlayback(); renderFragments(); };
+$('#frTake').onclick = () => { FB.take++; stopPlayback(); renderFragments(); };
+/* a piece as its author realised it: the text he used, his rules, his way with the qualifiers */
+const FR_AS = { hagel: { rule: 'hagel', text: 'L', qual: 'none', singles: false }, dumbrill: { rule: 'dumbrill', text: 'D', qual: 'none', singles: false }, west: { rule: 'west', text: 'D', qual: 'west', singles: true } };
+document.querySelectorAll('#frAs button').forEach(b => b.onclick = () => { Object.assign(FB, FR_AS[b.dataset.as], { gaps: 'asis', byRule: false }); LS.set('frRule', FB.rule); LS.set('frText', FB.text); LS.set('frGaps', FB.gaps); stopPlayback(); renderFragments(); });
 
 /* ---------------- keyboard ---------------- */
 addEventListener('keydown', ev => {

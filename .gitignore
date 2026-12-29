@@ -3,4 +3,7 @@ src/*.html
 src/h6zh/page.html
 src/h6zh/engine.js
 src/h6zh/ui.js
+src/h6de/page.html
+src/h6de/engine.js
+src/h6de/ui.js
 __pycache__/

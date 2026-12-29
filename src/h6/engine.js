@@ -72,9 +72,14 @@ const TEMPER = {
   hagelE: { name: 'Hagel 2005, pure embūbu (c = 3:2 above f; his MIDI files)', steps: [JI(10/9), JI(10/9), JI(27/25), JI(10/9), JI(9/8), JI(10/9), JI(27/25), JI(10/9)] },
   hagelM: { name: 'Hagel 2005, c between the two', steps: [JI(10/9), (JI(9/8) + JI(10/9)) / 2, (JI(16/15) + JI(27/25)) / 2, JI(10/9), JI(9/8), JI(10/9), JI(27/25), JI(10/9)] }
 };
-/* microtuning: cents added to strings 1–7 (8 and 9 follow 1 and 2), kept as text "0,0,-68,0,0,0,0" */
+/* microtuning: cents added to strings 1–7 (8 and 9 follow 1 and 2), kept as text ",,-68,,,,0". A number is the listener's
+   own setting and holds for the whole piece. A string without a number stays as the reading has it: untouched, or, in a
+   score that prints inflections (Dumbrill maqamised), bent from note to note as the score says. What the listener sets
+   takes the place of what is printed for that string and is never added to it. */
 const COMMA = 1200 / 53; // the comma of Dumbrill's maqām accidentals, 22.64 cents
-const microOf = cfg => { const a = String(cfg.micro || '').split(',').map(x => Math.max(-120, Math.min(120, Math.round(Number(x) || 0)))); return Array.from({ length: 7 }, (_, i) => a[i] || 0); };
+const microSet = cfg => { const a = String(cfg.micro || '').split(','); return Array.from({ length: 7 }, (_, i) => { const x = (a[i] || '').trim(); return x === '' || !Number.isFinite(+x) ? null : Math.max(-120, Math.min(120, Math.round(+x))); }); };
+const microOf = cfg => microSet(cfg).map(x => x || 0);
+const classOf = s => ((s - 1) % 7 + 7) % 7; // 0–6: strings an octave apart are tuned alike
 function centsOf(cfg, k) { // cents of strings 1..11 relative to string 1 in nīd qablim (10, 11 = virtual octaves of 3, 4)
   const sgn = cfg.dir === 'desc' ? -1 : 1;
   const T = TEMPER[cfg.temper || 'pyth'] || TEMPER.pyth;
@@ -83,7 +88,7 @@ function centsOf(cfg, k) { // cents of strings 1..11 relative to string 1 in nī
   const alt = alterations(k), tight = cfg.dir === 'desc' ? 1 : -1;
   const out = [null];
   for (let i = 1; i <= 9; i++) out[i] = base[i] + tight * alt[i] * C_A;
-  if (cfg.micro) microOf(cfg).forEach((c, i) => { out[i + 1] += c; if (i < 2) out[i + 8] += c; }); // the listener's own microtuning
+  if (cfg.micro) microOf(cfg).forEach((c, i) => { out[i + 1] += c; if (i < 2) out[i + 8] += c; });
   out[10] = out[3] + sgn * 1200; out[11] = out[4] + sgn * 1200;
   return out;
 }
@@ -242,8 +247,8 @@ const PRESETS = {
               blurb: 'First staff transcription, in quavers, on Laroche’s text. A primary pair rises through its fifth from the lower note, a secondary falls through its third from the upper note, folding onto strings 8–9; the numeral says how many notes to take, running on past the pair if needed (titimišarte 4 = g′ f′ e′ d′). The 10 is left as a query. He restores [šaššate] in l. 6 and gives tup-pu-nu a note (e″). His print labels l. 9 šaḫri “2” over a single note.' },
   kilmer:   { name: 'Kilmer', year: '1974', cfg: { reading: 'Ki', dir: 'asc', frame: 'C4', mode: 'dyad', num: 'repeat', use89: false, unit: 1, pub: 'kilmer' },
               blurb: 'Dyads, one per syllable, on a scale rising from string 1, the numeral counting repetitions. The lines are not sung in tablet order: l. 5 is a refrain carrying the seven repeated syllables (its titimišarte 10 is a closing phrase of 5 + 5 for “wewa ḫanuku”), ll. 6–8 carry lyric lines 1 and 4, ll. 9–10 carry lines 2 and 3 (Figs 7–8).' },
-  dg:       { name: 'Duchesne-Guillemin', year: '1975–84', cfg: { reading: 'DG', dir: 'asc', frame: 'C4', mode: 'run', path: 'direct', num: 'embellish', use89: false, unit: 1, embDur: 0.5, ustRest: 3 },
-              blurb: 'Runs from the first string to the second; the numeral adds that many ornament notes rocking on the end of the run (kablite 3: g′ f′ e′ d′ + e′ d′ e′), so the 10 after titimišarte becomes a trill. She restores [ešgi] in l. 5, [šaššate] in l. 6 and [1] twice in l. 7 (Fig. 9). Rhythm simplified: run notes as crotchets, ornaments as quavers, as mostly in her Fig. 11.' },
+  dg:       { name: 'Duchesne-Guillemin', year: '1975–84', cfg: { reading: 'DG', dir: 'asc', frame: 'C4', mode: 'run', path: 'direct', num: 'embellish', use89: false, unit: 1, embDur: 0.5, ustRest: 3, pub: 'dg' },
+              blurb: 'Runs from the first string to the second; the numeral adds that many ornament notes rocking on the end of the run (kablite 3: g′ f′ e′ d′ + e′ d′ e′), so the 10 after titimišarte becomes a trill. She restores [ešgi] in l. 5, [šaššate] in l. 6 and [1] twice in l. 7 (Fig. 9). Played from her own transcription (1977, p. 21, reprinted as Fig. 11 of the 1984 booklet), entered from Casey Goranson’s clean engraving and MIDI file of it and checked against the figure in the places named here. Its rhythm has triplets, sextuplets and a group of ten. The rule-based version beside it is plainer (run notes as crotchets, ornaments as quavers) and differs from the figure in three places: where uštamari stands she writes three whole notes e′ in brackets, and the rules pause for three beats; šaḫri 2 in l. 8 has three ornament notes; the last kablite is played with the two notes she brackets as “ou 5?”.' },
   vitale:   { name: 'Vitale', year: '1982', cfg: { reading: 'DL', dir: 'desc', frame: 'E5', mode: 'run', path: 'direct', num: 'bars', vitale: true, use89: false, unit: 1, pub: 'vitale' },
               blurb: 'First descending scale, on the D&L text (he reads IŠARTU 10). Each numeral counts bars over which the run is spread, in 2/4 for the instrumental l. 5 (until half-way through išartu 10, where the voice enters) and l. 10, in 3/4 where three syllables go to a bar. Played from his Tableau XIV.' },
   cerny:    { name: 'Černý', year: '1987/2004', cfg: { reading: 'DL', dir: 'asc', frame: 'C4', mode: 'dyad', num: 'repeat', double: true, use89: true, unit: 1 },
@@ -415,6 +420,15 @@ const PUB = {
     ['e4:.5 f4:.5 g4#5:2', 'f4:.5 g4#5:.5 a4:1', 'e4:.5 f4:.5 g4#:2', 'f4:.5 g4#5:.5 a4:1', 'e4:.5 f4#1:.5 g4#5:2', 'd4:.5 e4#1:.5 f4#1:4'],
     ['g4#1:.5 f4#5:.5 e4b4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'g4#1:.5 f4#5:.5 e4b2:.5 d4#1:.5 c4#1:1', 'a4#1:.5 g4#1:.5 f4#:.5 e4b3:.5 d4:3', 'g4:.5 f4#:.5 e4b3:.5 d4:.5 c4:2']
   ] },
+  /* her figure, entered from Goranson's MIDI file of it: the notes of the rules, all 220 of them in order, and six more (see the blurb) */
+  dg: { src: 'Duchesne-Guillemin 1977, p. 21 (= 1984, Fig. 11), after C. Goranson’s engraving of it', lines: [
+    ['g4:1 f4:1 e4:1 d4:1 e4:.5 d4:.5 e4:1', 'd4:.5 e4:.5 f4:.5 g4:.5 a4:1 b4:1 a4:1', 'g4:.5 f4:.5 e4:.5 d4:.5 e4:1.5 d4:.5', 'c4:1 d4:1 e4:1', 'e4:1 f4:1 g4:.2 f4:.2 g4:.2 f4:.2 g4:.2 f4:.2 g4:.2 f4:.2 g4:.2 f4:.2 g4:1', 'e4:4 e4:4 e4:4'],
+    ['e4:1 f4:1 g4:.5 f4:.5 g4:1', 'f4:1 g4:1 a4:1 g4:1', 'b4:1 a4:1 g4:.5 a4:.5 g4:1', 'c4:.5 d4:.5 e4:1 f4:1 g4:1 a4:1 g4:1 a4:1', 'd4:1/3 e4:1/3 f4:1/3 g4:1/3 a4:1/3 b4:1/3 a4:.5 b4:.5'],
+    ['e4:1/3 f4:1/3 g4:1/3 a4:.5 b4:.5 a4:2', 'c4:1/3 d4:1/3 e4:1/3 f4:1/3 g4:1/3 a4:1/3 g4:.5 a4:.5', 'd4:.5 e4:.5 f4:1 g4:1 a4:.5 b4:.5 a4:1', 'c4:1 d4:1 e4:1 f4:1 g4:.5 a4:.5 g4:1', 'd4:1 e4:1 f4:1 e4:1', 'e4:.5 f4:.5 g4:.5 f4:.5 g4:.5 f4:.5 g4:1'],
+    ['f4:.5 g4:.5 a4:1 g4:1', 'b4:.5 a4:.5 g4:.5 a4:.5 g4:.5 a4:.5', 'c4:1/6 d4:1/6 e4:1/6 f4:1/6 g4:1/6 a4:1/6 g4:1/3 a4:1/3 g4:1/3 a4:1', 'd4:1 e4:1 f4:.5 g4:.5 a4:.5 b4:.5 a4:1', 'f4:1 e4:1 d4:1 c4:1 d4:2', 'b4:.5 a4:.5 g4:.5 a4:.5'],
+    ['c4:1/3 d4:1/3 e4:1/3 f4:1/3 g4:1/3 a4:1/3 g4:1/3 a4:1/3 g4:1/3 a4:1', 'b4:.5 a4:.5 g4:1 a4:1', 'c4:1 d4:1 e4:1 f4:1 g4:.5 a4:.5 g4:1 a4:2', 'b4:1 a4:1 g4:1 a4:1', 'c4:.5 d4:.5 e4:.5 f4:.5 g4:1 a4:1 g4:1 a4:1', 'd4:.5 e4:.5 f4:.5 g4:.5 a4:.5 b4:.5 a4:.5 b4:.5'],
+    ['a4:1 g4:1 f4:1 e4:1 f4:1 e4:1', 'g4:1/3 f4:1/3 e4:1/3 d4:1/3 e4:1/3 d4:1/3 e4:1', 'a4:1 g4:1 f4:1 e4:1 f4:1', 'g4:.5 f4:.5 e4:1 d4:1 e4:1/3 d4:1/3 e4:1/3 d4:1', 'a4:1/3 g4:1/3 f4:1/3 e4:.5 f4:.5', 'g4:1/3 f4:1/3 e4:1/3 d4:1/3 e4:1/3 d4:1/3 e4:.5 d4:.5 e4:8']
+  ] },
   /* Kilmer 1974, Figs 7–8: one dyad per syllable, the notation lines re-ordered under the four lyric lines */
   kilmer: { src: 'Kilmer 1974, Figs 7–8 (dyads, one per syllable)', order: [
     { li: 1, lab: 'lyr. 1 · [x]-ḫa-nu-ta ni-ya-ša zi-we' }, { li: 2, lab: 'lyr. 1 · ši-nu-te zu-tu-ri-ya u-bu-ga-ra' }, { li: 3, lab: 'lyr. 1 · ḫu-bur-ni ta-šal kil-la zi-li šip-ri' }, { li: 0, slots: [0, 1, 2], lab: 'refrain · ḪU-MA-RU-ḪAT U-WA-RI' },
@@ -429,7 +443,7 @@ function inflect(p) { const m = /^([a-g]\d)([#b])(\d?)$/.exec(p); return m ? { p
 function pitchD(p) { const m = /^([a-g])(\d)$/.exec(p); return m ? Number(m[2]) * 7 + 'cdefgab'.indexOf(m[1]) : null; }
 function stringOfPitch(cfg, p) { const f = parseFrame(cfg.frame), D1 = f.o * 7 + f.L, D = pitchD(p); return cfg.dir === 'desc' ? 1 + (D1 - D) : 1 + (D - D1); }
 function realizePub(cfg, pub) {
-  const us = unitsOf(READINGS[cfg.reading].lines, cfg, LINE_NUMS), ev = [], marks = [], segs = [];
+  const us = unitsOf(READINGS[cfg.reading].lines, cfg, LINE_NUMS), ev = [], marks = [], segs = [], own = microSet(cfg), bends = []; // bends: every note's printed inflection, { t, d, li, i: string class, c: cents }
   let t = 0;
   const at = (li, si) => us.find(u => u.li === li && u.si === si);
   const term = (u, str) => {
@@ -437,7 +451,8 @@ function realizePub(cfg, pub) {
       if (tok[0] === '!') { marks.push({ t, label: tok.slice(1).replace(/_/g, ' '), kind: 'voice' }); continue; }
       const [ps, ds] = tok.split(':'), d = ds.includes('/') ? ds.split('/').reduce((a, b) => a / b) : Number(ds);
       if (ps === 'r') ev.push({ t, d, s: [], kind: 'rest', u: u.idx });
-      else { const q = ps.split('+').map(inflect), ss = q.map(x => stringOfPitch(cfg, x.p)); ev.push(Object.assign({ t, d, s: ss, kind: ss.length > 1 ? 'dyad' : 'note', u: u.idx }, q.some(x => x.c) ? { c: q.map(x => x.c), acc: q.map(x => x.acc) } : {})); }
+      else { const q = ps.split('+').map(inflect), ss = q.map(x => stringOfPitch(cfg, x.p)); q.forEach((x, j) => { const i = classOf(ss[j]); bends.push({ t, d, li: u.li, i, c: x.c }); if (own[i] != null) { x.c = 0; x.acc = ''; } }); // a string the listener has set keeps that tuning
+        ev.push(Object.assign({ t, d, s: ss, kind: ss.length > 1 ? 'dyad' : 'note', u: u.idx }, q.some(x => x.c) ? { c: q.map(x => x.c), acc: q.map(x => x.acc) } : {})); }
       t += d;
     }
   };
@@ -450,7 +465,26 @@ function realizePub(cfg, pub) {
   for (const u of us) { const e = ev.filter(x => x.u === u.idx); if (e.length) { u.start = e[0].t; let end = e[0].t; for (const x of e) { if (x.t > end + 1e-9) break; end = x.t + x.d; } u.end = end; } else { const nx = ev.find(x => x.u > u.idx); u.start = u.end = nx ? nx.t : t; } }
   const lineSpans = LINE_NUMS.map((ln, li) => { const sg = segs.find(x => x.li === li && (!pub.order || !x.label.startsWith('closing'))) || { start: t, end: t }; return { line: ln, start: sg.start, end: sg.end }; });
   const all = ev.flatMap(e => e.s);
-  return { cfg, units: us, events: ev, marks, total: t, lineSpans, segs, pub: pub.src, onsets: new Set(ev.filter(e => e.kind !== 'rest').map(e => e.t.toFixed(4))).size, notes: all.length, uses89: Math.max(...all) > 7, maxS: Math.max(...all), minS: Math.min(...all) };
+  return { cfg, units: us, events: ev, marks, total: t, lineSpans, segs, pub: pub.src, bends: bends.some(x => x.c) ? bends : null, onsets: new Set(ev.filter(e => e.kind !== 'rest').map(e => e.t.toFixed(4))).size, notes: all.length, uses89: Math.max(...all) > 7, maxS: Math.max(...all), minS: Math.min(...all) };
+}
+/* How the seven strings stand, in cents: what the listener has set, or else what the score prints. With a time t: the last
+   inflection printed for the string by then, or the next one if there is none yet. Without: the one it has for longest in
+   line li. */
+function tuningNow(R, li, t) {
+  return microSet(R.cfg).map((m, i) => {
+    if (m != null) return m; const B = R.bends ? R.bends.filter(x => x.i === i) : []; if (!B.length) return 0;
+    if (t != null) { let k = -1; while (k + 1 < B.length && B[k + 1].t <= t + 1e-6) k++; return B[Math.max(0, k)].c; }
+    const sum = new Map(); for (const x of B) if (x.li === li) sum.set(x.c, (sum.get(x.c) || 0) + x.d);
+    return sum.size ? [...sum].reduce((a, b) => b[1] > a[1] + 1e-9 ? b : a)[0] : 0;
+  });
+}
+/* the pitches of the nine open strings; one that a score bends now this way, now that, is left out, as no tuning fits it */
+const BENT = {};
+function openStrings(cfg, k) {
+  const fr = freqs(cfg, k, 0).slice(1, 10), P = cfg.pub && PUB[cfg.pub]; if (!P || !P.lines) return fr;
+  if (!(cfg.pub in BENT)) { const R = realizePub(Object.assign({}, cfg, { micro: '' }), P); BENT[cfg.pub] = R.bends && Array.from({ length: 7 }, (_, i) => [...new Set(R.bends.filter(x => x.i === i).map(x => x.c))]); }
+  const B = BENT[cfg.pub], own = microSet(cfg); if (!B) return fr;
+  return fr.map((f, j) => { const i = j % 7; return own[i] != null || !B[i].length ? f : B[i].length > 1 ? 0 : f * Math.pow(2, B[i][0] / 1200); }).filter(f => f);
 }
 /* frequency and spelling of any string number, extending the nine strings by octaves */
 function freqAt(fr, cfg, s) { let k = s, m = 1; const down = cfg.dir === 'desc'; while (k > 9) { k -= 7; m *= down ? 0.5 : 2; } while (k < 1) { k += 7; m *= down ? 2 : 0.5; } return fr[k] * m; }
@@ -485,4 +519,4 @@ const COLOPHON = [
   ['Krispijn 2002', '[an-nu]-ú za-am-ma-rum ša ni-id-kib-li za-l[u]-z[i …] šu ᴵam-mu-ra-bi']
 ];
 
-if (typeof module !== 'undefined') module.exports = { microOf, COMMA, inflect, PUB, realizePub, freqAt, noteAt, stringOfPitch, TEMPER, realizeLines, unitsOf, DICH, CBS_PAIRS, CYCLE, TIGHTEN, FIFTHS_RING, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, alterations, tuningName, unclearOf, stepString, loosenString, stepPattern, centsOf, noteOf, helm, sci, freqs, intervalOf, greekOf, realize, lineSums, occurrences, units, runPath, LYR, C_A };
+if (typeof module !== 'undefined') module.exports = { microOf, microSet, tuningNow, openStrings, COMMA, inflect, PUB, realizePub, freqAt, noteAt, stringOfPitch, TEMPER, realizeLines, unitsOf, DICH, CBS_PAIRS, CYCLE, TIGHTEN, FIFTHS_RING, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, alterations, tuningName, unclearOf, stepString, loosenString, stepPattern, centsOf, noteOf, helm, sci, freqs, intervalOf, greekOf, realize, lineSums, occurrences, units, runPath, LYR, C_A };

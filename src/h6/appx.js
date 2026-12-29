@@ -477,4 +477,151 @@ function fragStats(f) {
   return { p, s, q, qf, special: [...special] };
 }
 
-if (typeof module !== 'undefined') module.exports = { SG, NUMG, parseWords, glyphOf, signName, H6_SPLIT, H6_GLOSS, H6_CLAUSES, COLO_WORDS, FRAG, FRAG_TERMS, fragLines, westSteps, fragStats };
+/* ---------- the other pieces as music: one function for this page and for anything else that plays them ----------
+   o: { rule: the key of a scholar's rules, text: 'L' (Laroche, where he transliterates the piece) or 'D' (Dumbrill 2005),
+        qual, singles, gaps, take }
+   gaps, what happens where the clay is broken:
+     'asis'    a pause, as the chosen rules have it
+     'join'    nothing: what is left is played straight through
+     'improv'  the breaks are filled. Every line is filled up to six terms, the length of the lines of h.6, on the side
+               where its signs break off; a lost line is replaced by one made up (two at most); an unread term by one that
+               fits the signs left of it. The made-up terms follow one another as the terms do on the tablets (h.6 and the
+               other pieces, counted here), each with a numeral it carries there. take chooses among the possible fillings;
+               the same take always gives the same notes. Everything made up is marked fill and is not on any tablet. */
+const HAG_FIX = { // where Hagel's own files of 1998 part from Laroche's text as his rules would play it: line:slot → change
+  'h.3': { '7:1': { before: true } }, 'h.7': { '9:1': { num: 1 }, '10:2': { key: 'titurishartim', num: 1 } },
+  'h.10': { '11:0': { num: 5 } }, 'h.13': { '1:1': { drop: true } }, 'h.21': { '6:2': { drop: true } }
+};
+const SPELL = { sherum: ['sahri', 'sahre'], ishartum: ['isarte'], shalshatum: ['sassate'], embubum: ['umbube', 'embube', 'tubbunu'], rebutum: ['irbute'], nidqablim: ['natkabli', 'nitkibli'], isqum: ['esgi'],
+  qablitum: ['kablite'], titurqablitim: ['titarkabli', 'titirkabli'], kitmum: ['kitme', 'kitmi'], titurishartim: ['titimisarte', 'titiisarte', 'titisarte'], zerdum: ['zirte', 'zitte'] }; // the spellings at Ugarit, without marks
+const plainSigns = t => t.toLowerCase().replace(/[-\s˹˺?()0-9x₀-₉]/g, '').replace(/[áà]/g, 'a').replace(/[íì]/g, 'i').replace(/[úù]/g, 'u').replace(/[éèə]/g, 'e').replace(/š/g, 's').replace(/ḫ/g, 'h').replace(/q/g, 'k').replace(/p/g, 'b').replace(/d/g, 't');
+function fitsSigns(tl) { // the terms a broken word can still be: null if its signs decide nothing
+  const w = String(tl || '').split(/\s+/).find(x => /[\[\]]/.test(x)) || '', a = w.indexOf('['), b = w.lastIndexOf(']');
+  const pre = a > 0 ? plainSigns(w.slice(0, a)) : '', suf = b >= 0 && b > a ? plainSigns(w.slice(b + 1)) : '';
+  if (!pre && !suf) return null;
+  const ok = Object.keys(SPELL).filter(k => SPELL[k].some(sp => (!pre || sp.startsWith(pre)) && (!suf || sp.endsWith(suf))));
+  return ok.length ? ok : null;
+}
+function corpus() { // how the terms follow one another on the tablets, and which numerals each carries
+  if (corpus.c) return corpus.c; const next = {}, nums = {}, all = {}; let pairs = 0;
+  const feed = lines => lines.forEach(line => { let prev = null; for (const s of line) { const k = s[0]; if (!SPELL[k]) { prev = null; continue; } all[k] = (all[k] || 0) + 1; const v = parseNum(s[1]).v; if (v && v < 10) (nums[k] = nums[k] || []).push(v); if (prev) { (next[prev] = next[prev] || []).push(k); pairs++; } prev = k; } });
+  feed(READINGS.DL.lines); for (const f of FRAG) feed(f.mus.map(m => m[1]));
+  return corpus.c = { next, nums, all, pairs, pool: Object.keys(all).flatMap(k => Array(all[k]).fill(k)) };
+}
+function improviser(id, take) {
+  const C = corpus(); let a = 2166136261; for (const ch of id) a = Math.imul(a ^ ch.charCodeAt(0), 16777619); a = (a + 7919 * (take || 0)) >>> 0;
+  const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  let prev = null;
+  const term = (allowed, num) => { let pool = (prev && C.next[prev] || []).filter(k => !allowed || allowed.includes(k)); if (!pool.length) pool = C.pool.filter(k => !allowed || allowed.includes(k)); if (!pool.length) pool = C.pool;
+    const k = pool[Math.floor(rnd() * pool.length)], ns = C.nums[k] || [1]; prev = k; return [k, num != null ? num : ns[Math.floor(rnd() * ns.length)], '⟨' + H6NAME[k] + '⟩', 'fill']; };
+  return { term, seen: k => { prev = k; } };
+}
+/* Dumbrill 2005: his "musical interpretation" of each piece, plate by plate, note for note as printed. One string for
+   every slot of his text (FRAG), in the tokens of PUB: pitch:crotchets; x is his own sign for a note he leaves open,
+   usually the last of a run whose numeral is lost; '' where the plate has nothing for a term (a word, an unread sign, or a
+   term he leaves out). Lines not listed are not on the plate. Read from the plates by eye, the doubtful places enlarged. */
+const q5 = (a, b, c, d, e, n) => `${a}:.5 ${b}:.5 ${c}:.5 ${d}:.5 ` + (n === 'x' ? 'x' : `${e}:${n}`), q3 = (a, b, c, n) => `${a}:.5 ${b}:.5 ` + (n === 'x' ? 'x' : `${c}:${n}`);
+const pNAT = n => q5('b4', 'a4', 'g4', 'f4', 'e4', n), pQAB = n => q5('a4', 'g4', 'f4', 'e4', 'd4', n), pKIT = n => q5('g4', 'f4', 'e4', 'd4', 'c4', n), pUMB = n => q5('c5', 'b4', 'a4', 'g4', 'f4', n);
+const pSAH = n => q3('f4', 'g4', 'a4', n), pZIR = n => q3('g4', 'a4', 'b4', n), pIRB = n => q3('d4', 'e4', 'f4', n), pSAS = n => q3('e4', 'f4', 'g4', n), pTIM = n => q3('a4', 'b4', 'c5', n), pTQB = n => q3('b4', 'c5', 'd5', n), pTQL = n => q3('b3', 'c4', 'd4', n), pESG = n => q3('c4', 'd4', 'e4', n);
+const DUM05 = {
+  'h.2': { plate: 8, lines: { 21: [pNAT(2), pSAH(1)], 22: [pTQB(1), pTIM('x')], 23: [pTQB(1), pTIM('x')], 24: [pTIM(2), pZIR('x')], 25: [pIRB(1), ''], 26: [pQAB(1), 'd4:.5 e4:.5 g4:1'], 27: [''], 28: [pKIT(2), q3('a3', 'b3', 'c4', 'x')], 29: [pTIM(2), ''], 30: [pZIR(1), pSAH('x')], 31: ['', ''], 32: ['', pKIT(1)] } },
+  'h.3': { plate: 10, lines: { 7: [pSAH(2), pZIR('x')], 8: [''], 9: [pSAH('x')] } },
+  'h.4': { plate: 12, rem: 'In l. 3 the five beats are a whole note tied to a crotchet.', lines: { 1: [q3('f5', 'g5', 'a5', 'x')], 2: ['', '', ''], 3: ['', pNAT(5), ''], 4: ['', pSAH(1), ''], 5: ['', pTIM(1), pZIR('x')], 6: ['', pSAH('x')], 7: [pSAH('x')] } },
+  'h.5': { plate: 14, lines: { 18: [pSAS(3), pIRB('x'), '', pNAT('x')], 19: [pTQB('x'), '', ''], 20: [q3('f5', 'g5', 'a5', 'x'), ''], 21: ['', pSAS(3), ''] } },
+  'h.7': { plate: 16, lines: { 7: ['', ''], 8: [pQAB(3), pIRB(1)], 9: [pSAH(1), pSAS(2), pSAH('x')], 10: [pNAT(4), pTQB(2), pTIM('x')], 11: [pSAS(2), pIRB(3), pKIT(1)] } },
+  'h.8': { plate: 18, rem: 'The long note of l. 18 is printed as a whole note marked “– 10”.', lines: { 14: [pZIR(2), pSAH(2), pZIR('x')], 15: [pSAH(2), pZIR(2), pSAH(2)], 16: [pZIR(1), pIRB(1), pSAS(2)], 17: [pNAT(1)], 18: [pZIR(10), pSAH(3)], 19: ['', '', '', pSAS(3)], 20: ['', '', pIRB(1)] } },
+  'h.9': { plate: 20, lines: { 7: [pNAT(3), pESG(1), pTQL('x')], 8: ['', pSAH(1), ''] } },
+  'h.10': { plate: 22, lines: { 5: [pNAT(2), pSAH('x')], 6: [pNAT(1), pIRB(1)], 7: ['', pTIM(2), pZIR('x')], 8: ['', pIRB('x')] } },
+  'h.12': { plate: 25, lines: { 1: ['', pTIM('x')], 2: [pIRB(1), pSAS('x')], 3: [pUMB(2), pIRB('x')] } },
+  'h.13': { plate: 27, lines: { 1: [pZIR(2), pSAH('x'), ''], 2: [pTQL(2), pKIT(1)] } },
+  'h.14': { plate: 29, lines: { 9: [pTQL(1), pKIT(1)], 10: [pIRB(1), pNAT('x')] } },
+  'h.16': { plate: 32, lines: { 8: [pSAS(1)], 9: [pZIR(1)], 10: ['', pIRB('x')], 11: [''], 12: [pNAT(4)], 13: ['', pESG(1)], 14: [pTIM(1)] } },
+  'h.19': { plate: 36, lines: { 6: [pNAT(2), pESG(1), pTQL('x')], 7: ['', pZIR(5), pSAH('x')], 8: ['', pIRB(2), pUMB('x')], 9: ['', pZIR(1), ''] } },
+  'h.20': { plate: 38, rem: 'The plate is captioned “transliteration of H20”.', lines: { 13: [pIRB('x')], 14: [pSAS('x')], 15: ['', pIRB('x')] } },
+  'h.21': { plate: 40, lines: { 2: ['', pIRB('x')], 3: ['', pIRB('x')], 4: [pTIM(1), pSAS('x')], 5: [pSAS(2), pIRB('x'), pSAS('x')], 6: [pNAT('x'), pTQB(2), pTIM('x')], 7: [pIRB(1), pSAS(1), pUMB(1)], 8: [pSAS(1), pUMB('x')] } },
+  'h.23': { plate: 43, rem: 'Lines 3 and 4 are printed as one, marked “3 + 4”; the notes stand under l. 3 here.', lines: { 2: [pNAT(4)], 3: [pSAH(1), pZIR('x')], 4: ['', ''], 5: [pIRB(1), pNAT('x')], 6: [pSAH(2), pZIR('x')], 7: [pNAT('x')] } },
+  'h.28': { plate: 49, lines: { 5: [pQAB(1)], 6: [q5('f4', 'e4', 'd4', 'c4', 'b3', 1)], 7: [pQAB(1)], 8: [pSAH('x'), '', pUMB(1), pIRB(1)] } },
+  'h.30': { plate: 52, lines: { 1: [pZIR(1)], 2: [pZIR('x')], 3: ['', pZIR(2)], 4: [q5('f5', 'e5', 'd5', 'c5', 'b4', 1), ''], 5: ['', pQAB('x')] } }
+};
+function realizePlate(f, cfg, P) { // lines follow one another after a crotchet's breath, as every one of them breaks off
+  const lines = [], nums = []; f.mus.forEach(([n, slots]) => { lines.push(slots.map(s => s[0] === '|' ? ['|', null, 'lacuna'] : [s[0], s[1], s[2], undefined, s[4]])); nums.push(n); });
+  const us = unitsOf(lines, cfg, nums), ev = [], marks = [], sounds = li => (P.lines[nums[li]] || []).some(x => x); let t = 0, last = null;
+  for (const u of us) {
+    if (last != null && u.li !== last && sounds(u.li)) { if (nums[u.li] !== nums[last] + 1) marks.push({ t, label: '…', kind: 'gap' }); ev.push({ t, d: 1, s: [], kind: 'rest', u: u.idx }); t += 1; }
+    if (sounds(u.li)) last = u.li;
+    u.org = u.li + '.' + u.si; u.start = t;
+    for (const tok of String((P.lines[nums[u.li]] || [])[u.si] || '').split(/\s+/).filter(Boolean)) {
+      if (tok === 'x') { ev.push({ t, d: .5, s: [], kind: 'rest', u: u.idx, open: true }); t += .5; continue; }
+      const [p, d] = tok.split(':'); ev.push({ t, d: Number(d), s: [stringOfPitch(cfg, p)], kind: 'note', u: u.idx }); t += Number(d);
+    }
+    u.end = t;
+  }
+  while (ev.length && ev[ev.length - 1].kind === 'rest' && !ev[ev.length - 1].open) t -= ev.pop().d;
+  const all = ev.flatMap(e => e.s), lineSpans = lines.map((_, li) => { const uu = us.filter(x => x.li === li); return { line: nums[li], start: uu.length ? uu[0].start : t, end: uu.length ? uu[uu.length - 1].end : t }; });
+  return { cfg, units: us, events: ev, marks, total: t, lineSpans, onsets: ev.filter(e => e.kind !== 'rest').length, notes: all.length, uses89: Math.max(0, ...all) > 7, maxS: Math.max(9, ...all), minS: Math.min(1, ...all), plate: P.plate, rem: P.rem || '' };
+}
+/* where a plate and his rules part: for every term, what the plate prints against what the rules of his h.6 give.
+   kinds: open (the last note left as x), low / high (an octave away), dur (held for another length), none (not realised),
+   noline (the line is not on the plate), extra (realised though the text leaves it unread), other (other notes) */
+const PLATE_AS = { rule: 'dumbrill', text: 'D', qual: 'none', singles: false };
+function plateDiff(id) {
+  if (!DUM05[id]) return null;
+  const P = realizePiece(id, PLATE_AS), R = realizePiece(id, Object.assign({ byRule: true }, PLATE_AS)), out = [];
+  const of = (X, u) => u ? X.events.filter(e => e.u === u.idx && e.kind !== 'rest').map(e => ({ s: e.s[0] - 7 * (e.oct || 0), d: e.d })) : []; // a qualifier's octave counted in
+  let terms = 0;
+  for (const u of P.units) {
+    const a = of(P, u), b = of(R, R.units.find(v => v.org === u.org)); if (!a.length && !b.length) continue;
+    terms++;
+    const on = !!DUM05[id].lines[u.line], open = P.events.some(e => e.u === u.idx && e.open), kinds = [];
+    if (!a.length) kinds.push(on ? 'none' : 'noline');
+    else if (!b.length) kinds.push('extra');
+    else {
+      const bb = open && b.length === a.length + 1 ? b.slice(0, -1) : b, sh = a.length === bb.length ? a[0].s - bb[0].s : null;
+      if (sh == null || sh % 7 || !a.every((e, i) => e.s - bb[i].s === sh)) kinds.push('other');
+      else { if (bb !== b) kinds.push('open'); if (sh) kinds.push(sh > 0 ? 'low' : 'high'); if (a.some((e, i) => e.d !== bb[i].d)) kinds.push('dur'); }
+    }
+    if (kinds.length) out.push({ line: u.line, tl: u.tl, kinds, plate: a, rule: b, open });
+  }
+  return { plate: DUM05[id].plate, rem: DUM05[id].rem || '', terms, diff: out, real: out.filter(d => d.kinds.join() !== 'open').length };
+}
+const LINE_LEN = 6;
+function fragText(f, text) { const L = text === 'L' && LAR[f.id]; return L ? Object.assign({}, f, { mus: L.mus, west: '', lar: L }) : Object.assign({}, f, { lar: null, noLar: text === 'L' && f.mus.length > 0 }); }
+function pieceCfg(o) { const rule = PRESETS[o.rule] && o.rule !== 'gibson' ? o.rule : 'west', qual = o.qual != null ? o.qual : rule === 'west' ? 'west' : rule === 'hagel' ? 'none' : 'octave', singles = o.singles != null ? o.singles : rule === 'west';
+  const cfg = Object.assign({}, DEFAULT_CFG, PRESETS[rule].cfg, { reading: 'DL', qual, singles, pub: null }); if (o.gaps === 'join' || o.gaps === 'improv') { cfg.lineGap = 0; cfg.skipUnread = true; } return cfg; }
+function realizePiece(id, o = {}) {
+  const f0 = FRAG.find(x => x.id === id); if (!f0) return null;
+  const f = fragText(f0, o.text || 'L'), cfg = pieceCfg(o), gaps = o.gaps || 'asis', own = o.rule === 'hagel' && f.lar && HAG_FIX[id] || null, imp = gaps === 'improv' ? improviser(id, o.take) : null;
+  const lines = [], nums = [], org = [];
+  f.mus.forEach(([n, slots], i) => {
+    const prevN = i ? f.mus[i - 1][0] : null, body = [];
+    if (i && n !== prevN + 1) {
+      if (imp) for (let q = 0; q < Math.min(2, n - prevN - 1); q++) { const L = []; for (let j = 0; j < LINE_LEN; j++) L.push(imp.term()); lines.push(L); nums.push(prevN + 1 + q); org.push(L.map(() => null)); }
+      else if (gaps !== 'join') body.push([['|', null, 'gap-lines'], null]);
+    }
+    const first = String((slots.find(s => s[0] !== '|') || [])[2] || ''), last = String((slots.slice().reverse().find(s => s[0] !== '|') || [])[2] || '');
+    const left = /^(-?\]|x\b)/.test(first.trim()), right = /\[[^\]]*$/.test(last.trim()) || /\[\s*$/.test(last), have = slots.filter(s => s[0] !== '|').length + 2 * slots.filter(s => s[0] === '|').length;
+    const miss = imp && (left || right) ? Math.max(0, LINE_LEN - have) : 0, before = left && right ? Math.floor(miss / 2) : left ? miss : 0;
+    for (let j = 0; j < before; j++) body.push([imp.term(), null]);
+    slots.forEach((s, si) => {
+      const c = own && own[n + ':' + si] || null;
+      if (c && c.drop) return;
+      if (s[0] === '|') { if (imp) { body.push([imp.term(), null]); body.push([imp.term(), null]); } else if (gaps !== 'join') body.push([['|', null, 'lacuna'], null]); return; }
+      if (c && c.before && gaps === 'asis') body.push([['|', null, 'pause'], null]);
+      let k = c && c.key || s[0]; if (s[6] && cfg.qual === 'hagel') k = s[6];
+      if (k === '?' && imp) { body.push([imp.term(fitsSigns(s[2]), parseNum(s[1]).v), i + '.' + si]); return; }
+      if (k === '?' && gaps === 'join') return;
+      body.push([[k, c && c.num !== undefined ? c.num : s[1], s[2], undefined, s[4]], i + '.' + si]); if (imp && SPELL[k]) imp.seen(k);
+    });
+    for (let j = before; j < miss; j++) body.push([imp.term(), null]);
+    lines.push(body.map(x => x[0])); nums.push(n); org.push(body.map(x => x[1]));
+  });
+  const plate = o.rule === 'dumbrill' && !f.lar && gaps === 'asis' && !o.byRule && DUM05[id] || null; // his own plate, where he prints one
+  const R = plate ? realizePlate(f, cfg, plate) : realizeLines(cfg, lines, { lineNums: nums }); R.id = id; R.gaps = gaps; R.fills = 0;
+  if (plate) return R;
+  for (const u of R.units) { u.org = org[u.li][u.si]; if (u.unc === 'fill') { u.fill = true; R.fills++; } }
+  for (const e of R.events) { const u = R.units[e.u]; if (u && u.fill) e.fill = true;
+    if (o.rule === 'hagel' && e.kind === 'dyad' && u && DICH[u.k]) { const [p1, p2] = DICH[u.k].pair; e.w = e.s.map(s => s === p2 || s === p2 + 7 ? 1.3 : s === p1 + 7 ? .76 : .65); } } // in his files of the other pieces the second string of a pair is struck twice as hard as the first (127 against 63, the first string's octave 74)
+  R.own = o.rule === 'hagel' && !!f.lar && gaps === 'asis'; return R;
+}
+
+if (typeof module !== 'undefined') module.exports = { SG, NUMG, parseWords, glyphOf, signName, H6_SPLIT, H6_GLOSS, H6_CLAUSES, COLO_WORDS, FRAG, FRAG_TERMS, fragLines, westSteps, fragStats, fragText, pieceCfg, realizePiece, corpus, fitsSigns, HAG_FIX, DUM05, plateDiff };

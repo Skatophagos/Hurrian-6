@@ -53,6 +53,8 @@ set(PUB.vitale, 'src', 'Vitale 1982，表 XIV（第 5、10 行为 2/4 拍，其�
 set(PUB.dumbrill, 'src', 'Dumbrill 2005，图版 5（其 1998 年著作的第二版）');
 set(PUB.dumbrill14, 'src', 'Dumbrill 2014 年起，“Oriental-style interpretation and maqamized modification”，见 Gibson 2026，图 17');
 set(PUB.kilmer, 'src', 'Kilmer 1974，图 7–8（二音和弦，一个音节一个）');
+if (typeof DUM05 !== 'undefined') { set(DUM05['h.4'], 'rem', '第 3 行的五拍印作一个全音符连一个四分音符。'); set(DUM05['h.8'], 'rem', '第 18 行的长音印作一个全音符，旁注“– 10”。'); set(DUM05['h.20'], 'rem', '这张图版的图题印作“transliteration of H20”。'); set(DUM05['h.23'], 'rem', '第 3、4 两行印成一行，标作“3 + 4”；这里把音记在第 3 行下。'); }
+set(PUB.dg, 'src', 'Duchesne-Guillemin 1977，第 21 页（即 1984 年小册子图 11），据 C. Goranson 的重排谱录入');
 PUB.vitale.lines[0][4] = PUB.vitale.lines[0][4].replace('!voice_enters', '!人声进入');
 PUB.wulstan.lines[0][4] = PUB.wulstan.lines[0][4].replace('!10_?', '!10_？');
 for (const sg of PUB.kilmer.order) sg.lab = sg.lab.replace(/^lyr\. (\d)/, '歌词第 $1 行').replace(/^refrain/, '叠句').replace(/^closing/, '尾句');
@@ -61,7 +63,7 @@ for (const sg of PUB.kilmer.order) sg.lab = sg.lab.replace(/^lyr\. (\d)/, '歌�
 const BL = {
   wulstan: '第一份五线谱转写，用八分音符，依据 Laroche 的文本。主音对从五度的低音向上走完这个五度，次音对从三度的高音向下走完这个三度，必要时折到弦 8–9；数字表示取几个音，不够时越过这一对弦继续走（titimišarte 4 = g′ f′ e′ d′）。数字 10 他打了问号。他在第 6 行补出 [šaššate]，并给 tup-pu-nu 一个音（e″）。他的原谱第 9 行把 šaḫri 标作“2”，下面却只有一个音。',
   kilmer: '二音和弦，一个音节配一个，音阶从弦 1 向上，数字表示重复次数。各行不按泥板顺序演唱：第 5 行是叠句，承载那三处重复出现的七个音节（其中 titimišarte 10 拆作 5 + 5，是给 “wewa ḫanuku” 的尾句）；第 6–8 行唱歌词第 1、4 行，第 9–10 行唱歌词第 2、3 行（图 7–8）。',
-  dg: '从第一根弦走到第二根弦；数字表示在走句末尾来回加几个装饰音（kablite 3：g′ f′ e′ d′ + e′ d′ e′），所以 titimišarte 后的 10 成了一串颤音。她在第 5 行补出 [ešgi]，第 6 行补出 [šaššate]，第 7 行两处补作 [1]（图 9）。节奏作了简化：走句用四分音符，装饰音用八分音符，大致与她的图 11 一致。',
+  dg: '从第一根弦走到第二根弦；数字表示在走句末尾来回加几个装饰音（kablite 3：g′ f′ e′ d′ + e′ d′ e′），所以 titimišarte 后的 10 成了一串颤音。她在第 5 行补出 [ešgi]，第 6 行补出 [šaššate]，第 7 行两处补作 [1]（图 9）。这里照她本人的转谱演奏（1977，第 21 页；1984 年小册子重印为图 11），据 Casey Goranson 重排的清晰谱和 MIDI 文件录入，并在下面提到的几处对过原图。原谱的节奏有三连音、六连音和一组十连音。旁边按规则推出的版本较简（走句用四分音符，装饰音用八分音符），与原图有三处不同：uštamari 处她在方括号里写了三个全音符 e′，规则是停三拍；第 8 行的 šaḫri 2 有三个装饰音；最后一个 kablite 连同她用方括号标作“ou 5?”的两个音一起奏出。',
   vitale: '第一个用降序音阶的读法，依据 D&L 文本（他读 IŠARTU 10）。每个数字表示走句铺开的小节数：器乐的第 5 行（直到 išartu 10 中途人声进入）和第 10 行用 2/4 拍，其余每小节三个音节，用 3/4 拍。按他的表 XIV 播放。',
   cerny: '二音和弦重复，依据 D&L 文本；涉及弦 1 或 2 的四、五度在弦 8 或 9 上加八度重叠。',
   west: '降序音阶；数字表示每对弦中第二根弦的重复次数，旋律由第二根弦承载（相邻两个第二弦有 70% 是级进）。弦 1、2 与 8、9 同时发声，低音作为人声旋律。不给节奏：“there is no point in trying to make a performing version”（没有必要去做演奏版本）。',
@@ -74,6 +76,7 @@ const BL = {
   gibson: '只给弦号谱：弦号以 ± 相连，同时或先后弹；数字不作解释。播放时每对弦试听三种方式（a、b、a + b）。'
 };
 for (const k in BL) if (PRESETS[k]) PRESETS[k].blurb = BL[k];
+PRESETS.dumbrill14.year = '2014 年起，maqamised';
 
 /* 附录 A：词义 */
 const GL = {

@@ -74,7 +74,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--rule);border
 
 /* layout */
 .layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:28px;padding-block:22px 40px;align-items:start}
-.bench{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);background:var(--panel);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:16px 16px 14px;min-width:0}
+.bench{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);background:var(--panel);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:16px 16px 14px;min-width:0}
 .bench-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .tun-name{font-size:28px;font-style:italic;line-height:1.1;margin-top:2px}
 .tun-meta{font-size:13.5px;color:var(--ink2);margin-top:4px}
@@ -84,6 +84,8 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--rule);border
 .bench-info b{color:var(--ink);font-weight:700}
 .bench-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .micro{border:1px solid var(--rule);border-radius:9px;margin-top:12px;padding:0 12px}.micro summary{cursor:pointer;padding:9px 0;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--ink2)}
+.bench-snd{display:flex;gap:6px 14px;flex-wrap:wrap;margin:2px 0 10px}.bench-snd label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink2)}.bench-snd select{max-width:100%;min-height:30px;font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:2px 6px}
+.micro label.by-score input{opacity:.55}.micro label.by-score output{color:var(--carn)}
 .micro label{display:grid;grid-template-columns:38px 30px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;min-height:30px}.micro label span{font-family:var(--f-mono);font-size:12px;color:var(--ink2)}.micro input{width:100%;accent-color:var(--carn)}.micro output{font-family:var(--f-mono);font-size:12px;text-align:right}
 .micro select{width:100%;margin:8px 0 0;min-height:32px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:3px 6px}.micro .hint{margin:8px 0 10px}
 .r-acc{font-size:10px;fill:var(--carn);font-family:var(--f-mono)}
@@ -488,9 +490,13 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
 .fr-play{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 6px;font-size:13px}
 .fr-roll{width:100%;height:64px;display:block;background:var(--bg);border-radius:6px;color:var(--ink)}
 .r-sharp{fill:var(--carn)!important}
+.r-fill{fill-opacity:.26;stroke-width:1;stroke-opacity:.6;vector-effect:non-scaling-stroke} .r-dyad.r-fill{stroke:var(--lapis)} .r-note.r-fill{stroke:var(--gold)} .r-emb.r-fill{stroke:var(--carn)} .r-drone.r-fill,.r-aud.r-fill{stroke:var(--ink2)}
+.fr-as{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .fr-notes{margin-top:8px;font-size:13.5px}
 .fr-notes summary,.fr-lyr summary{cursor:pointer;color:var(--ink2);font-size:13.5px}
 .fr-notes div{margin:3px 0}
+.fr-plate div{line-height:1.45}
+.fcard-txt .btn.small{margin-left:4px}
 .fr-words{margin:0 0 10px;padding-left:18px}
 .fr-words li{margin-bottom:4px}
 .fr-lyr ol{margin:6px 0 0;padding-left:26px;font-size:13.5px;color:var(--ink2)}
@@ -569,9 +575,10 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
     </div>
     <svg id="lyre" viewBox="0 0 400 430" aria-label="Lyre with nine strings"></svg>
     <p class="hint">Keys <kbd>1</kbd>–<kbd>9</kbd> pluck · drag across the strings to strum</p>
+    <div class="bench-snd" id="benchSnd"><label><span>Instrument</span><select id="toneSel"><option value="harp">Harp, long ringing</option><option value="lyre">Lyre, short</option></select></label><label><span>Pitch</span><select id="lowSel"><option value="1">an octave lower</option><option value="0">as written</option></select></label></div>
     <div class="bench-info" id="benchInfo">String 1 is the “front” string in Nabnītu XXXII. Pluck any string to see its name and pitch.</div>
     <div class="bench-foot" id="benchFoot"></div>
-    <details class="micro" id="micro"><summary id="microSum">Microtuning</summary><div id="microGrid"></div><select id="microSet" aria-label="Fill in a microtuning"></select><p class="hint">Cents added to each string; 22.64¢ is a comma. The notes of the reading stay the same.</p></details>
+    <details class="micro" id="micro"><summary id="microSum">Microtuning</summary><div id="microGrid"></div><select id="microSet" aria-label="Fill in a microtuning"></select><p class="hint">Cents added to each string; 22.64¢ is a comma. The notes of the reading stay the same.</p><p class="hint" id="microHint" hidden>This score prints inflections of its own, which change from note to note. The sliders show them for the line chosen and follow the score while it plays. A string moved by hand stays where it is put, in place of what is printed.</p></details>
   </aside>
 
   <main>
@@ -738,13 +745,16 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
       <div class="view-head">
         <span class="kicker">Appendix B</span>
         <h2>The other Hurrian pieces</h2>
-        <p>h.6 is the only tablet complete enough to perform, but some thirty other pieces from the same find carry the same notation. Here they are in Laroche’s editions (PRU III, 1955, for h.2–h.5; Ugaritica V, 1968, for h.7–h.30) or in Dumbrill’s 2005 transliteration, which restores more, each run through a scholar’s h.6 rules so that the fragments can be heard on the same terms. Restorations are kept in brackets and played as written; in Laroche’s text a broken term is named only where the surviving signs allow a single reading.</p>
+        <p>h.6 is the only tablet complete enough to perform, but some thirty other pieces from the same find carry the same notation. Here they are in Laroche’s editions (PRU III, 1955, for h.2–h.5; Ugaritica V, 1968, for h.7–h.30) or in Dumbrill’s 2005 transliteration, which restores more, each run through a scholar’s h.6 rules so that the fragments can be heard on the same terms. Restorations are kept in brackets and played as written; in Laroche’s text a broken term is named only where the surviving signs allow a single reading. Two of those scholars realised the pieces themselves: “As realised by” plays Hagel’s files of 1998 and the plates of Dumbrill 2005 as they stand. What happens where a tablet breaks off is a choice as well, set under “Breaks”: a pause, nothing at all, or a filling made up on the spot and marked as such.</p>
       </div>
       <div class="transport fr-ctl">
         <label for="frText">Text <select id="frText"><option value="L">Laroche 1955/1968</option><option value="D">Dumbrill 2005</option></select></label>
         <label for="frRule">Rules <select id="frRule"></select></label>
         <label for="frQual">ašḫuwe / turie <select id="frQual"><option value="octave">an octave up / down (cf. Dumbrill)</option><option value="west">West: “lower” moves the tune to string 1</option><option value="hagel">Hagel 2005: ašḫuwe raises f to f♯</option><option value="none">ignored</option></select></label>
         <label for="frSingles">etamašeani, ḫapšema <select id="frSingles"><option value="false">words, not played</option><option value="true">single strings 4 and 5 (West)</option></select></label>
+        <label for="frGaps">Breaks <select id="frGaps"><option value="asis">a pause, as the rules have it</option><option value="join">passed over: played straight through</option><option value="improv">filled by improvisation</option></select></label>
+        <button class="btn small ghost" type="button" id="frTake" hidden>Another filling</button>
+        <span class="fr-as" id="frAs" role="group" aria-label="A piece as its author realised it"><span class="kicker">As realised by</span><button class="btn small ghost" type="button" data-as="hagel">Hagel 1998</button><button class="btn small ghost" type="button" data-as="dumbrill">Dumbrill 2005</button><button class="btn small ghost" type="button" data-as="west">West 1994</button></span>
       </div>
       <p class="muted fr-rule-note" id="frRuleNote"></p>
       <div class="cards fr-sum" id="frSum" style="margin-top:12px"></div>
@@ -764,7 +774,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
       </div>
       <div class="cards" style="margin-top:0">
         <div class="card"><h3>What is exact</h3><p>String pairs and their order follow CBS 10996. The seven tunings are generated from the UET VII 74 cycle in Pythagorean intonation (tone 9:8, limma 256:243; each adjustment moves one string by an apotome, 2187:2048). Interval names, cents and the clear/unclear status are computed, not looked up. Strings 8 and 9 follow 1 and 2 at the octave, as the double instructions “1 and 8”, “2 and 9” in the tuning text imply. The Hagel preset swaps in the just tuning of his MIDI files, the variant of Hagel 2005, Table 3 with c a pure fifth above f (pure <i>embūbum</i>); c pure to g (pure <i>kitmum</i>) or tempered between is under Fine tuning.</p></div>
-        <div class="card"><h3>What is entered, what is generated</h3><p>Five readings are played note for note from the published staff transcriptions: Wulstan 1971, Kilmer 1974 (Figs 7–8, including her re-ordering of the lines), Vitale 1982 (Tableau XIV), Dumbrill 2005 (Plate 5), and Dumbrill 2014 onwards, the maqamised version as printed in Gibson 2026 (illus. 17), with its inflections in commas. The others are generated from the scholar’s rules (edition, string order, how a term sounds, what the numeral counts); Duchesne-Guillemin’s rhythm is simplified, and Krispijn’s rests are not reproduced. The Hagel rules were checked against his MIDI files: they reproduce his h.6 dyad for dyad and, on Laroche’s text, eleven of his sixteen fragment files exactly; his files stay on his site. Changing any setting switches a published reading to its rule-based approximation. Pitch frames are given where Gibson 2026 states them; otherwise they are the engine’s default and can be transposed.</p></div>
+        <div class="card"><h3>What is entered, what is generated</h3><p>Six readings are played note for note from the published staff transcriptions: Wulstan 1971, Kilmer 1974 (Figs 7–8, including her re-ordering of the lines), Duchesne-Guillemin 1977 (p. 21, the same as Fig. 11 of 1984; entered from Goranson’s engraving of it), Vitale 1982 (Tableau XIV), Dumbrill 2005 (Plate 5), and Dumbrill 2014 onwards, the maqamised version as printed in Gibson 2026 (illus. 17), with its inflections in commas. The others are generated from the scholar’s rules (edition, string order, how a term sounds, what the numeral counts); Krispijn’s rests are not reproduced. The Hagel rules were checked against his MIDI files: they reproduce his h.6 stroke for stroke and, on Laroche’s text with five departures that his files show, all sixteen of his fragment files; his files stay on his site. For the other pieces Dumbrill 2005 prints eighteen plates of notation, which Appendix B plays as printed. Changing any setting switches a published reading to its rule-based approximation. Pitch frames are given where Gibson 2026 states them; otherwise they are the engine’s default and can be transposed.</p></div>
         <div class="card"><h3>Readings of the signs</h3><p>Notation and lyrics are aligned after Casey Goranson’s comparison of Laroche, Kilmer, Duchesne-Guillemin, Dietrich &amp; Loretz, Thiel and Krispijn; the Kilmer and Duchesne-Guillemin columns were then checked against Kilmer 1974 (Fig. 4) and Duchesne-Guillemin 1984, and Dumbrill’s column is his own 2005 reconstruction. Gibson 2026 is entered as D&amp;L with his photographic queries: the 4s in ll. 8–10 may be 5s, l. 7 <i>irbute</i> is 1[+x], and the last numeral is damaged. Cuneiform is set in Noto Sans Cuneiform, a standard sign repertoire rather than the Ugarit ductus.</p></div>
       </div>
       <h3>Bibliography</h3>
