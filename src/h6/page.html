@@ -78,11 +78,15 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--rule);border
 .bench-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .tun-name{font-size:28px;font-style:italic;line-height:1.1;margin-top:2px}
 .tun-meta{font-size:13.5px;color:var(--ink2);margin-top:4px}
-#lyre{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:4px}
+#lyre{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:4px;will-change:transform}
 .hint{font-size:13px;color:var(--ink3);margin:2px 0 8px;text-align:center}
 .bench-info{font-size:14px;min-height:2.8em;border-top:1px solid var(--rule);padding-top:8px;color:var(--ink2)}
 .bench-info b{color:var(--ink);font-weight:700}
 .bench-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.micro{border:1px solid var(--rule);border-radius:9px;margin-top:12px;padding:0 12px}.micro summary{cursor:pointer;padding:9px 0;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--ink2)}
+.micro label{display:grid;grid-template-columns:38px 30px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;min-height:30px}.micro label span{font-family:var(--f-mono);font-size:12px;color:var(--ink2)}.micro input{width:100%;accent-color:var(--carn)}.micro output{font-family:var(--f-mono);font-size:12px;text-align:right}
+.micro select{width:100%;margin:8px 0 0;min-height:32px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:3px 6px}.micro .hint{margin:8px 0 10px}
+.r-acc{font-size:10px;fill:var(--carn);font-family:var(--f-mono)}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--rule);background:var(--panel);border-radius:7px;padding:7px 12px;cursor:pointer;font-size:15px;line-height:1.2;transition:border-color .15s,background .15s}
@@ -200,7 +204,7 @@ details.hyp summary{cursor:pointer;padding:10px 14px;font-family:var(--f-mono);f
 .zoom{display:flex;gap:4px}
 .roll-body{display:grid;grid-template-columns:62px minmax(0,1fr)}
 #rollLabels{display:block;border-right:1px solid var(--rule);background:var(--panel)}
-.roll-scroll{overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth}
+.roll-scroll{position:relative;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth}
 #roll{display:block}
 .r-band-a{fill:var(--panel)} .r-band-b{fill:var(--sunk);opacity:.55}
 .r-band-sel{fill:var(--lapis-wash)}
@@ -219,7 +223,7 @@ details.hyp summary{cursor:pointer;padding:10px 14px;font-family:var(--f-mono);f
 .r-rest{fill:url(#hatch)}
 .r-mark{stroke:var(--carn);stroke-dasharray:3 3;stroke-width:1.2}
 .r-mark-t{font-family:var(--f-text);font-style:italic;font-size:11.5px;fill:var(--carn)}
-.r-ph{stroke:var(--carn);stroke-width:2}
+#ph{position:absolute;left:-1px;top:0;width:2px;background:var(--carn);visibility:hidden;will-change:transform;pointer-events:none}
 .r-slab{font-family:var(--f-mono);font-size:11px;fill:var(--ink2)}
 .r-snote{font-family:var(--f-text);font-size:11.5px;fill:var(--ink3)}
 
@@ -354,7 +358,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
 .ly-yoke{stroke:var(--wood2);stroke-width:11;stroke-linecap:round}
 .ly-bridge{fill:var(--shell);stroke:var(--wood2)}
 .ly-in-a{fill:var(--lapis)} .ly-in-b{fill:var(--shell)} .ly-in-c{fill:var(--carn)} .ly-in-d{fill:var(--gold)}
-.ly-str{stroke:var(--gut);stroke-width:1.6;fill:none;transition:stroke .2s}
+.ly-str{stroke:var(--gut);stroke-width:1.6;fill:none}
 .ly-str.hot{stroke:var(--lapis);stroke-width:2.2}
 .ly-hit{stroke:transparent;stroke-width:22;cursor:pointer}
 .ly-peg{fill:var(--shell);stroke:var(--wood);stroke-width:1.5}
@@ -567,6 +571,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
     <p class="hint">Keys <kbd>1</kbd>–<kbd>9</kbd> pluck · drag across the strings to strum</p>
     <div class="bench-info" id="benchInfo">String 1 is the “front” string in Nabnītu XXXII. Pluck any string to see its name and pitch.</div>
     <div class="bench-foot" id="benchFoot"></div>
+    <details class="micro" id="micro"><summary id="microSum">Microtuning</summary><div id="microGrid"></div><select id="microSet" aria-label="Fill in a microtuning"></select><p class="hint">Cents added to each string; 22.64¢ is a comma. The notes of the reading stay the same.</p></details>
   </aside>
 
   <main>
@@ -614,7 +619,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
           <span class="cap" id="rollCap"></span>
           <div class="zoom"><button class="btn small" id="zoomOut" type="button" aria-label="Zoom out">−</button><button class="btn small" id="zoomIn" type="button" aria-label="Zoom in">+</button></div>
         </div>
-        <div class="roll-body"><svg id="rollLabels" aria-hidden="true"></svg><div class="roll-scroll" id="rollScroll"><svg id="roll" role="img" aria-label="String roll of the current realization"></svg></div></div>
+        <div class="roll-body"><svg id="rollLabels" aria-hidden="true"></svg><div class="roll-scroll" id="rollScroll"><svg id="roll" role="img" aria-label="String roll of the current realization"></svg><div id="ph"></div></div></div>
       </div>
       <div class="fit" id="fit"></div>
     </section>
@@ -759,7 +764,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
       </div>
       <div class="cards" style="margin-top:0">
         <div class="card"><h3>What is exact</h3><p>String pairs and their order follow CBS 10996. The seven tunings are generated from the UET VII 74 cycle in Pythagorean intonation (tone 9:8, limma 256:243; each adjustment moves one string by an apotome, 2187:2048). Interval names, cents and the clear/unclear status are computed, not looked up. Strings 8 and 9 follow 1 and 2 at the octave, as the double instructions “1 and 8”, “2 and 9” in the tuning text imply. The Hagel preset swaps in the just tuning of his MIDI files, the variant of Hagel 2005, Table 3 with c a pure fifth above f (pure <i>embūbum</i>); c pure to g (pure <i>kitmum</i>) or tempered between is under Fine tuning.</p></div>
-        <div class="card"><h3>What is entered, what is generated</h3><p>Five readings are played note for note from the published staff transcriptions: Wulstan 1971, Kilmer 1974 (Figs 7–8, including her re-ordering of the lines), Vitale 1982 (Tableau XIV), Dumbrill 2005 (Plate 5) and Dumbrill 2014. The others are generated from the scholar’s rules (edition, string order, how a term sounds, what the numeral counts); Duchesne-Guillemin’s rhythm is simplified, and Krispijn’s rests and Dumbrill’s maqām inflections are not reproduced. The Hagel rules were checked against his MIDI files: they reproduce his h.6 dyad for dyad and, on Laroche’s text, eleven of his sixteen fragment files exactly; his files stay on his site. Changing any setting switches a published reading to its rule-based approximation. Pitch frames are given where Gibson 2026 states them; otherwise they are the engine’s default and can be transposed.</p></div>
+        <div class="card"><h3>What is entered, what is generated</h3><p>Five readings are played note for note from the published staff transcriptions: Wulstan 1971, Kilmer 1974 (Figs 7–8, including her re-ordering of the lines), Vitale 1982 (Tableau XIV), Dumbrill 2005 (Plate 5), and Dumbrill 2014 onwards, the maqamised version as printed in Gibson 2026 (illus. 17), with its inflections in commas. The others are generated from the scholar’s rules (edition, string order, how a term sounds, what the numeral counts); Duchesne-Guillemin’s rhythm is simplified, and Krispijn’s rests are not reproduced. The Hagel rules were checked against his MIDI files: they reproduce his h.6 dyad for dyad and, on Laroche’s text, eleven of his sixteen fragment files exactly; his files stay on his site. Changing any setting switches a published reading to its rule-based approximation. Pitch frames are given where Gibson 2026 states them; otherwise they are the engine’s default and can be transposed.</p></div>
         <div class="card"><h3>Readings of the signs</h3><p>Notation and lyrics are aligned after Casey Goranson’s comparison of Laroche, Kilmer, Duchesne-Guillemin, Dietrich &amp; Loretz, Thiel and Krispijn; the Kilmer and Duchesne-Guillemin columns were then checked against Kilmer 1974 (Fig. 4) and Duchesne-Guillemin 1984, and Dumbrill’s column is his own 2005 reconstruction. Gibson 2026 is entered as D&amp;L with his photographic queries: the 4s in ll. 8–10 may be 5s, l. 7 <i>irbute</i> is 1[+x], and the last numeral is damaged. Cuneiform is set in Noto Sans Cuneiform, a standard sign repertoire rather than the Ugarit ductus.</p></div>
       </div>
       <h3>Bibliography</h3>

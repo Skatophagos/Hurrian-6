@@ -10,7 +10,7 @@ The page is in English and Chinese; switch with the English / 中文 buttons at 
 
 ## What is in it
 
-- **Reading engine**: the text and notation of h.6, realised under thirteen published readings (Wulstan, Kilmer, Duchesne-Guillemin, Vitale, Černý, West, Koitabashi, Dumbrill 1998/2005 and 2014, Monzo, Krispijn, Hagel, Gibson), with every parameter adjustable.
+- **Reading engine**: the text and notation of h.6, realised under thirteen published readings (Wulstan, Kilmer, Duchesne-Guillemin, Vitale, Černý, West, Koitabashi, Dumbrill 1998/2005 and 2014 onwards (maqamised), Monzo, Krispijn, Hagel, Gibson), with every parameter adjustable.
 - **Retuning**: the UET VII 74 tuning cycle and the CBS 1766 star.
 - **String pairs**: the fourteen named intervals of CBS 10996 and Nabnītu XXXII.
 - **Editions**, **Readings compared**, **Appendix A** (sign by sign), **Appendix B** (the other Hurrian pieces, from Laroche's or Dumbrill's text) and **Sources**.
@@ -24,6 +24,7 @@ The page is in English and Chinese; switch with the English / 中文 buttons at 
 
 ## Versions
 
+- **v2.1** (December 2026): "Dumbrill 2014 onwards" now plays the maqamised version, note for note from Gibson 2026 (illus. 17), with its inflections in commas; a microtuning for each string; less work for the processor, so that the sound no longer breaks up.
 - **v2** (November 2026): rewritten as a standalone page, with thirteen readings, the retuning and string-pair views, both appendices, and English and Chinese in one page.
 - **v1** (August 2026): the first explorer with scholar presets, kept in the history as [commit f1e6a49](https://github.com/Skatophagos/Hurrian-Hymn-6-Interpretation/tree/f1e6a498113d07568fa6c2f5905537d4646a826e).
 

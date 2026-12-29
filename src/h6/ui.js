@@ -25,7 +25,7 @@ const AU = {
     if (!S.sound) return null;
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-    const ctx = this.ctx = new C();
+    let ctx; try { ctx = new C({ latencyHint: 0.1, sampleRate: 32000 }); } catch (e) { ctx = new C(); } this.ctx = ctx; // nothing here lies above 7 kHz, and a lower rate saves a third of the work
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.25; comp.connect(ctx.destination);
     const master = ctx.createGain(); master.gain.value = 0.62;
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 55;
@@ -42,7 +42,7 @@ const AU = {
     return b;
   },
   ks(freq) {
-    const ctx = this.ctx, sr = ctx.sampleRate, N = Math.max(4, Math.round(sr / freq - 0.5));
+    const ctx = this.ctx, sr = 48000, N = Math.max(4, Math.round(sr / freq - 0.5)); // the string itself is made at this rate everywhere, so that it sounds the same everywhere
     const hit = this.cache.get(N); if (hit) return hit;
     const f0 = sr / (N + 0.5);
     const T60 = Math.max(1.0, Math.min(3.3, 3.3 - Math.log2(Math.max(f0, 80) / 80) * 0.55));
@@ -71,7 +71,8 @@ const AU = {
     src.connect(g); node.connect(this.out);
     src.start(when); this.live.add(src); src.onended = () => this.live.delete(src);
   },
-  stopAll() { for (const s of this.live) { try { s.stop(); } catch (e) { /* already stopped */ } } this.live.clear(); }
+  more: 0,
+  stopAll() { clearTimeout(this.more); for (const s of this.live) { try { s.stop(); } catch (e) { /* already stopped */ } } this.live.clear(); }
 };
 const now = () => (AU.ctx ? AU.ctx.currentTime : 0);
 
@@ -184,11 +185,11 @@ function bindLyre(svg) {
 }
 
 /* ---------------- animation loop ---------------- */
-let raf = 0;
+let raf = 0, drawn = 0;
 function kick() { if (!raf) raf = requestAnimationFrame(loop); }
 function loop() {
   raf = 0; let busy = false;
-  const t = performance.now();
+  const t = performance.now(); if (t - drawn < 30) { kick(); return; } drawn = t; // thirty pictures a second are enough, and leave more time for the sound
   if (pendingVis.length) {
     busy = true;
     pendingVis = pendingVis.filter(p => { if (t >= p.at) { VIB.set(p.s, { t0: t, amp: p.amp }); return false; } return true; });
@@ -197,7 +198,7 @@ function loop() {
     busy = true;
     const age = (t - v.t0) / 1000, x = LY.xs[s], yt = yokeY(x) + 7, mid = (yt + LY.bridge) / 2;
     const el = $('#lyS' + s);
-    if (age > 1.5) { VIB.delete(s); el.setAttribute('d', `M${x} ${yt} L${x} ${LY.bridge}`); el.classList.remove('hot'); continue; }
+    if (age > 1) { VIB.delete(s); el.setAttribute('d', `M${x} ${yt} L${x} ${LY.bridge}`); el.classList.remove('hot'); continue; }
     const off = v.amp * 7 * Math.exp(-age * 3.1) * Math.sin(age * 2 * Math.PI * (11 + s * 0.7));
     el.setAttribute('d', `M${x} ${yt} Q${x + off} ${mid} ${x} ${LY.bridge}`);
     el.classList.toggle('hot', age < 0.35);
@@ -220,8 +221,24 @@ function renderBench() {
   const unc = unclearOf(S.k), occ = occurrences({ reading: 'DL' })[unc];
   $('#benchFoot').innerHTML = `<span class="chip carn">unclear: ${esc(DICH[unc].akk)} ${DICH[unc].pair.join('·')}</span><span class="chip">${occ ? `used ${occ.n}× in h.6` : 'never used in h.6'}</span>${S.k !== 0 ? `<button class="btn small" id="benchReset" type="button">Back to nīd qablim</button>` : `<span class="chip gold">the colophon’s tuning</span>`}`;
   const rb = $('#benchReset'); if (rb) rb.onclick = () => setK(0, { strum: true });
-  updateLyreLabels();
+  updateLyreLabels(); renderMicro();
 }
+/* microtuning: a slider for each of the seven strings; 8 and 9 go with 1 and 2. The notes of the reading stay as they are. */
+const MICRO_SETS = [['', 'fill in …'], ['0,0,0,0,0,0,0', 'none'], ['-68,0,0,-68,0,0,100', 'Dumbrill maqamised, l. 5: e and b 3 commas flat, f sharp'], ['0,0,0,0,0,113,0', 'Dumbrill maqamised, l. 9: g 5 commas sharp']];
+const cTxt = c => `${c > 0 ? '+' : c < 0 ? '−' : ''}${Math.abs(c)}¢`;
+function renderMicro() {
+  const m = microOf(S.cfg), any = m.some(x => x);
+  $('#microSum').textContent = any ? `Microtuning: ${m.map((c, i) => c ? `${i + 1} ${cTxt(c)}` : '').filter(Boolean).join(', ')}` : 'Microtuning';
+  $('#microGrid').innerHTML = m.map((c, i) => `<label><span>${i + 1}${i < 2 ? ' · ' + (i + 8) : ''}</span><b>${esc(noteName(S.cfg, S.k, i + 1))}</b><input type="range" min="-120" max="120" step="1" value="${c}" data-i="${i}" aria-label="String ${i + 1}, cents"><output>${cTxt(c)}</output></label>`).join('');
+  $('#microSet').innerHTML = MICRO_SETS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+}
+function setMicro(a, live) { // keeps the notes, a published score included
+  S.cfg.micro = a.some(x => x) ? a.join(',') : ''; S.preset = 'custom'; LS.set('preset', 'custom'); LS.set('cfg', S.cfg); recompute();
+  if (live) return; renderBench(); renderScore();
+}
+$('#microGrid').addEventListener('input', ev => { const i = +ev.target.dataset.i, a = microOf(S.cfg); let v = +ev.target.value; if (Math.abs(v) < 4) v = 0; a[i] = v; ev.target.nextElementSibling.textContent = cTxt(v); setMicro(a, true); });
+$('#microGrid').addEventListener('change', ev => { const i = +ev.target.dataset.i; setMicro(microOf(S.cfg)); pluckString(i + 1); const e = $(`#microGrid [data-i="${i}"]`); if (e) e.focus(); });
+$('#microSet').onchange = () => { const v = $('#microSet').value; if (v) { stopPlayback(); setMicro(v.split(',').map(Number)); if (AU.ctx) [1, 2, 3, 4, 5, 6, 7].forEach((s, j) => { AU.pluck(curFreqs()[s], AU.ctx.currentTime + .05 + j * .16, .7, s); vibrateAt(s, AU.ctx.currentTime + .05 + j * .16, .7); }); } };
 function parseFrameUI(fr) { return { L: 'CDEFGAB'.indexOf(fr[0]), o: parseInt(fr.slice(1), 10) }; }
 $('#soundBtn').onclick = () => {
   S.sound = !S.sound; LS.set('sound', S.sound);
@@ -328,6 +345,8 @@ function summaryChips(cfg) {
   if (c.use89) out.push(`<span class="chip">strings 8–9</span>`);
   if (c.double) out.push(`<span class="chip">octave doubling</span>`);
   if (c.temper && c.temper !== 'pyth') out.push(`<span class="chip carn">just tuning (Hagel)</span>`);
+  if (c.pub && PUB[c.pub] && /[#b]\d/.test(JSON.stringify(PUB[c.pub].lines || ''))) out.push(`<span class="chip carn">notes bent by commas, as printed</span>`);
+  if (c.micro && microOf(c).some(x => x)) out.push(`<span class="chip carn">strings microtuned</span>`);
   if (c.tenRest) out.push(`<span class="chip">10 = pause</span>`);
   if (c.tenAs) out.push(`<span class="chip">10 = ${c.tenAs} units</span>`);
   if (c.vitale) out.push(`<span class="chip">duple frame</span>`);
@@ -476,10 +495,11 @@ function renderRoll() {
     const x = e.t * ppb + 1, w = Math.max(3, e.d * ppb - 2);
     const ys = e.s.filter(s => s >= lo && s <= hi).map(y);
     if (e.s.length > 1 && ys.length > 1) h += `<line class="r-stem" x1="${x + 1}" x2="${x + 1}" y1="${Math.min(...ys) + ROW / 2}" y2="${Math.max(...ys) + ROW / 2}"/>`;
-    ys.forEach(yy => { h += `<rect class="r-${e.kind}" x="${x}" y="${yy + 3}" width="${w}" height="${ROW - 6}" rx="2"/>`; });
+    e.s.forEach((s, j) => { if (s < lo || s > hi) return; const c = e.c ? e.c[j] : 0, yy = y(s) - c / 200 * ROW * .8; // an inflected note stands a little higher or lower
+      h += `<rect class="r-${e.kind}${c ? ' bent' : ''}" x="${x}" y="${yy + 3}" width="${w}" height="${ROW - 6}" rx="2"/>`; if (c) h += `<text class="r-acc" x="${x + 1}" y="${yy + (c > 0 ? 1 : ROW + 4)}" pointer-events="none">${e.acc[j]}</text>`; });
   }
   for (const m of R.marks) { const x = m.t * ppb; h += `<line class="r-mark" x1="${x}" x2="${x}" y1="${TOP - 4}" y2="${H}"/><text class="r-mark-t" x="${x + 4}" y="${H - 4}">${esc(m.label)}</text>`; }
-  h += `<line class="r-ph" id="ph" x1="0" x2="0" y1="0" y2="${H}" visibility="hidden"/>`;
+  const phe = $('#ph'); phe.style.height = H + 'px'; phe.style.visibility = 'hidden';
   const svg = $('#roll'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
   svg.querySelectorAll('rect[data-u]').forEach(r => r.onclick = () => { const i = +r.dataset.u; inspect(i); play({ unit: i }); });
   let lh = ''; order.forEach((s, i) => { const yy = TOP + i * ROW + ROW / 2 + 4; const v = s < 1 || s > 9; lh += `<text class="r-slab${v ? ' virt' : ''}" x="${s > 9 || s < 0 ? 3 : 8}" y="${yy}">${v ? '·' : s}</text><text class="r-snote${v ? ' virt' : ''}" x="24" y="${yy}">${esc(noteName(cfg, S.k, s))}</text>`; });
@@ -530,12 +550,19 @@ const VEL = { dyad: 0.55, note: 0.78, emb: 0.55, drone: 0.32, aud: 0.65 };
 function schedule(evs, t0, cfg, k) {
   const ctx = AU.ensure(); const spb = 60 / S.bpm; const start = (ctx ? ctx.currentTime : 0) + 0.12; const fr = freqs(cfg, k, 0);
   if (!ctx) return { start, spb, ctx };
+  const notes = [];
   for (const e of evs) {
     if (e.kind === 'rest') continue;
     const when = start + (e.t - t0) * spb;
-    e.s.forEach((s, j) => { const w = when + j * 0.013; let f = freqAt(fr, cfg, s); if (e.sharp7 && s === 7) f = fr[4] * Math.pow(2, (cfg.dir === 'desc' ? -1 : 1) * 498.045 / 1200); if (e.oct) f *= Math.pow(2, e.oct); AU.pluck(f, w, VEL[e.kind] * (e.s.length > 2 ? 0.85 : 1), Math.max(1, Math.min(s, 9))); vibrateAt(s, w, e.kind === 'drone' ? 0.4 : 0.75); });
+    e.s.forEach((s, j) => { let f = freqAt(fr, cfg, s); if (e.sharp7 && s === 7) f = fr[4] * Math.pow(2, (cfg.dir === 'desc' ? -1 : 1) * 498.045 / 1200); if (e.oct) f *= Math.pow(2, e.oct); if (e.c) f *= Math.pow(2, e.c[j] / 1200); notes.push({ f, w: when + j * 0.013, v: VEL[e.kind] * (e.s.length > 2 ? 0.85 : 1), s, q: e.kind === 'drone' ? 0.4 : 0.75 }); });
   }
-  return { start, spb, ctx };
+  notes.sort((a, b) => a.w - b.w); let i = 0; clearTimeout(AU.more);
+  const feed = () => { // the strings are handed over shortly before they sound: a whole piece at once would keep hundreds of idle nodes busy
+    const till = ctx.currentTime + (document.hidden ? 3 : 1.2);
+    for (; i < notes.length && notes[i].w <= till; i++) { const n = notes[i]; AU.pluck(n.f, n.w, n.v, Math.max(1, Math.min(n.s, 9))); vibrateAt(n.s, n.w, n.q); }
+    if (i < notes.length) AU.more = setTimeout(feed, 200);
+  };
+  feed(); return { start, spb, ctx };
 }
 function play(range) {
   stopPlayback();
@@ -546,7 +573,7 @@ function play(range) {
   const { start, spb, ctx } = schedule(evs, t0, S.cfg, S.k);
   if (!ctx) { $('#benchInfo').textContent = S.sound ? 'This browser has no Web Audio; the roll still shows the realisation.' : 'Sound is off. Turn it on above the lyre.'; return; }
   S.playing = { kind: 'score', start, spb, t0, t1, unitOnly: range && (range.unit != null || range.line != null) };
-  $('#ph') && $('#ph').setAttribute('visibility', 'visible');
+  $('#ph').style.visibility = 'visible';
   updatePlayBtn(); kick();
 }
 function stopPlayback() {
@@ -555,7 +582,7 @@ function stopPlayback() {
   if (cycleTimer.length) { cycleTimer.forEach(clearTimeout); cycleTimer = []; }
   if (cycling) { cycling = false; $('#cycleBtn').textContent = 'Play the whole cycle'; }
   document.querySelectorAll('.tile.now').forEach(t => t.classList.remove('now'));
-  const ph = $('#ph'); if (ph) ph.setAttribute('visibility', 'hidden');
+  $('#ph').style.visibility = 'hidden';
   document.querySelectorAll('.mph').forEach(l => l.setAttribute('visibility', 'hidden'));
   if (was) updatePlayBtn();
 }
@@ -566,7 +593,7 @@ function tickPlayback() {
   if (beat > P.t1 + 0.6) { stopPlayback(); return; }
   if (P.kind === 'score') {
     const ph = $('#ph');
-    if (ph && beat >= P.t0) { const x = beat * S.ppb; ph.setAttribute('x1', x); ph.setAttribute('x2', x); ph.setAttribute('visibility', 'visible'); const sc = $('#rollScroll'); if (!P.unitOnly && (x > sc.scrollLeft + sc.clientWidth * 0.75 || x < sc.scrollLeft)) { sc.style.scrollBehavior = 'auto'; sc.scrollLeft = x - sc.clientWidth * 0.25; } }
+    if (ph && beat >= P.t0) { const x = beat * S.ppb; ph.style.transform = `translateX(${x}px)`; ph.style.visibility = 'visible'; const sc = $('#rollScroll'); if (!P.unitOnly && (x > sc.scrollLeft + sc.clientWidth * 0.75 || x < sc.scrollLeft)) { sc.style.scrollBehavior = 'auto'; sc.scrollLeft = x - sc.clientWidth * 0.25; } }
     const ev = S.real.events; let lo2 = 0, hi2 = ev.length - 1, hit = -1; while (lo2 <= hi2) { const m = (lo2 + hi2) >> 1; if (ev[m].t <= beat) { hit = m; lo2 = m + 1; } else hi2 = m - 1; }
     const id = hit >= 0 && beat < ev[hit].t + ev[hit].d + 1e-9 ? ev[hit].u : -1;
     if (P.cur !== id) { P.cur = id; document.querySelectorAll('.tile').forEach(t => t.classList.toggle('now', +t.dataset.u === id)); }
@@ -917,7 +944,7 @@ function renderNotModelled() {
     <div class="card"><h3>Hagel: one realisation and an article</h3><p>Hagel made one realisation of the Hurrian pieces: the MIDI files of h.6 and sixteen fragments on his site <a href="https://www.oeaw.ac.at/kal/mane/" target="_blank" rel="noopener">Music of the Ancient Near East</a>, each marked “Copyright Stefan Hagel 1998” on a page dated 2006. They are dyads in a just tuning, the two highest strings doubled an octave below, with the numerals as durations, h.6 on the D&amp;L text and the fragments on Laroche’s; “by no means intended to represent a reconstruction”, only “an idea of the ‘harmonic’ progression”, since the vocal note “cannot unambiguously be deduced”. The 2005 article says outright that its purpose “is not to put forth another hypothetical rendition” and gives the theory instead: <i>nīd qablim</i> as Dorian read downward; a just tuning on two pure triads (e–g–b, d–f–a) bridged by a pure <i>titur qablītim</i>, with c pure to g, pure to f (as in the files) or tempered between; repetition or duration for the numerals, with 10 a reciting note or a fermata (the files hold it for seven units), the distribution of the numbers counting against duration; and, for the fragments, <i>ašḫuwe</i> as f raised to f♯, which the files do not use. The Hagel preset plays the files; the article’s alternatives are settings: Fine tuning, The numeral counts, and the qualifier option in Appendix B.</p></div>
     <div class="card"><h3>Koitabashi 1996/1998: formulas and counts</h3><p>Koitabashi lists six problems (what the terms denote, what the numerals count, <i>uštamari</i>, whether the repeated syllables are refrains, the two pairs of small wedges on the double ruling, and how the words fit the notes) and answers four. The wedges are not peculiar to h.6: Laroche (1968: 462 n. 3) describes a double oblique wedge marking the double ruling at its start, and sometimes along it, also on h.3, h.10, h.20, h.23 and h.28. Each term is a melodic formula known by its first and final note, as the Hebrew accents call up stock formulas; the numeral is the number of repetitions; one formula may go to each word; the repeated syllables are a reading aid, like the custos (<i>guidon</i>) of chant. The Koitabashi preset takes the first two answers and fills each formula by step, which he does not specify.</p></div>
     <div class="card"><h3>Not modelled here</h3><p><b>Güterbock 1970</b> identified the terms and tested both counts against the syllables without result. <b>Thiel 1977–78</b> studied text and structure without a transcription. <b>Halperin 1992</b> and <b>Rahn 2011</b> analyse tuning and the whole corpus rather than proposing a single score.</p></div>
-    <div class="card"><h3>Versions beyond the score</h3><p>Kilmer’s performing version (<i>Sounds from Silence</i>, 1976) and Krispijn’s three verses depend on fitting the text. Dumbrill’s maqām version, first sung at the Damascus Opera House in 2011 and recorded at Byblos in 2012, came from musicians who “felt the need to emphasize certain pitches” and spoke of <i>bayātī</i> and <i>ḥijāz</i> (Dumbrill 2014, 334). His printed 2014 score, entered here, is plain diatonic; the inflections belong to the performance, and nothing in the notation or the tuning texts specifies them.</p></div>
+    <div class="card"><h3>Versions beyond the score</h3><p>Kilmer’s performing version (<i>Sounds from Silence</i>, 1976) and Krispijn’s three verses depend on fitting the text. Dumbrill’s maqām version, first sung at the Damascus Opera House in 2011 and recorded at Byblos in 2012, came from musicians who “felt the need to emphasize certain pitches” and spoke of <i>bayātī</i> and <i>ḥijāz</i> (Dumbrill 2014, 334). The score in <i>ARAM</i> is plain diatonic. He then wrote the inflections into the score as well, in commas. The author of this page has seen that version in a printed volume of 2014, and Gibson 2026, from whose illus. 17 it is entered here, dates its publication to 2017. Nothing in the notation or the tuning texts specifies them.</p></div>
     <div class="card"><h3>Critiques</h3><p><b>Bayer 2014</b>: each proponent “brought to the task his own current theory-of-Mesopotamian-music”, and the problem is not solved. <b>Gibson 2026</b> argues that staff notation itself closes the question, and proposes string-number tablature as the neutral layer: here, the tiles.</p></div>`;
 }
 
@@ -982,7 +1009,7 @@ const BIB = {
     'Rahn, J. 2011. “The Hurrian Pieces, ca. 1350 BCE: Part One.” <i>AAWM</i> 1: 93–151.',
     'Bayer, B. 2014. “The Mesopotamian Theory of Music and the Ugarit Notation: A Reexamination.” In <i>Music in Antiquity</i>, 15–91.',
     'Campbell, D. 2016. “Observations on the Lyrical Structure of Hurrian Songs.” <i>Res Antiquae</i> 13: 59–80.',
-    'Gibson, D. L. 2026. “Rethinking Ancient Music Interpretation through Hurrian Hymn H6: A Tablaturization.” <i>Early Music</i>, advance article. <a href="https://academic.oup.com/em/advance-article/doi/10.1093/em/caaf042/8442961" target="_blank" rel="noopener">doi:10.1093/em/caaf042</a>.'
+    'Gibson, D. L. 2026. “Rethinking Ancient Music Interpretation through Hurrian Hymn H6: A Tablaturization.” <i>Early Music</i> 53/3: 284–314. Illus. 17 (p. 303) prints Dumbrill’s maqām version. <a href="https://academic.oup.com/em/advance-article/doi/10.1093/em/caaf042/8442961" target="_blank" rel="noopener">doi:10.1093/em/caaf042</a>.'
   ]
 };
 function renderSources() {

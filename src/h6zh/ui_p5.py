@@ -69,4 +69,9 @@ P = [
 ("const HAG_CMP = { 'h.3': 'the same notes, with one more pause, before z[i?', 'h.7': 'plays ša-aš-ša-t[e] 2? once and reads ti-t[i?- as titimišarte', 'h.10': 'holds the last term, ti-ta]r-kab-l[i, for five units', 'h.13': 'passes over Laroche’s queried [ša?-aḫ?-r]i? aš-ḫu-wə 2', 'h.21': 'passes over Laroche’s restored ti-ti-[i-šar-te in l. 6' };",
  "const HAG_CMP = { 'h.3': '音相同，只是在 z[i? 之前多停了一次', 'h.7': '把 ša-aš-ša-t[e] 2? 只奏一次，并把 ti-t[i?- 读作 titimišarte', 'h.10': '把最后一个术语 ti-ta]r-kab-l[i 延长五个单位', 'h.13': '略过了 Laroche 打问号补出的 [ša?-aḫ?-r]i? aš-ḫu-wə 2', 'h.21': '略过了 Laroche 在第 6 行补出的 ti-ti-[i-šar-te' };"),
 ("`<p class=\"muted\">Hagel’s own file: ${HAG_CMP[f.id] ? esc(HAG_CMP[f.id]) + '; otherwise the same as here.' : 'the same notes and silences as here.'}</p>`", "`<p class=\"muted\">Hagel 自己的文件：${HAG_CMP[f.id] ? esc(HAG_CMP[f.id]) + '；其余与这里相同。' : '音和静默都与这里相同。'}</p>`"),
+('<span class="chip carn">notes bent by commas, as printed</span>', '<span class="chip carn">照谱面以音差弯音</span>'),
+('<span class="chip carn">strings microtuned</span>', '<span class="chip carn">弦已微调</span>'),
+("[['', 'fill in …'], ['0,0,0,0,0,0,0', 'none'], ['-68,0,0,-68,0,0,100', 'Dumbrill maqamised, l. 5: e and b 3 commas flat, f sharp'], ['0,0,0,0,0,113,0', 'Dumbrill maqamised, l. 9: g 5 commas sharp']]", "[['', '填入……'], ['0,0,0,0,0,0,0', '不微调'], ['-68,0,0,-68,0,0,100', 'Dumbrill maqamised 第 5 行：e、b 降 3 个音差，f 升'], ['0,0,0,0,0,113,0', 'Dumbrill maqamised 第 9 行：g 升 5 个音差']]"),
+("`Microtuning: ${m.map((c, i) => c ? `${i + 1} ${cTxt(c)}` : '').filter(Boolean).join(', ')}` : 'Microtuning'", "`微调：${m.map((c, i) => c ? `${i + 1} ${cTxt(c)}` : '').filter(Boolean).join('，')}` : '微调'"),
+('aria-label="String ${i + 1}, cents"', 'aria-label="弦 ${i + 1}，音分"'),
 ]

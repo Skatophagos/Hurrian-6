@@ -72,6 +72,9 @@ const TEMPER = {
   hagelE: { name: 'Hagel 2005, pure embūbu (c = 3:2 above f; his MIDI files)', steps: [JI(10/9), JI(10/9), JI(27/25), JI(10/9), JI(9/8), JI(10/9), JI(27/25), JI(10/9)] },
   hagelM: { name: 'Hagel 2005, c between the two', steps: [JI(10/9), (JI(9/8) + JI(10/9)) / 2, (JI(16/15) + JI(27/25)) / 2, JI(10/9), JI(9/8), JI(10/9), JI(27/25), JI(10/9)] }
 };
+/* microtuning: cents added to strings 1–7 (8 and 9 follow 1 and 2), kept as text "0,0,-68,0,0,0,0" */
+const COMMA = 1200 / 53; // the comma of Dumbrill's maqām accidentals, 22.64 cents
+const microOf = cfg => { const a = String(cfg.micro || '').split(',').map(x => Math.max(-120, Math.min(120, Math.round(Number(x) || 0)))); return Array.from({ length: 7 }, (_, i) => a[i] || 0); };
 function centsOf(cfg, k) { // cents of strings 1..11 relative to string 1 in nīd qablim (10, 11 = virtual octaves of 3, 4)
   const sgn = cfg.dir === 'desc' ? -1 : 1;
   const T = TEMPER[cfg.temper || 'pyth'] || TEMPER.pyth;
@@ -80,6 +83,7 @@ function centsOf(cfg, k) { // cents of strings 1..11 relative to string 1 in nī
   const alt = alterations(k), tight = cfg.dir === 'desc' ? 1 : -1;
   const out = [null];
   for (let i = 1; i <= 9; i++) out[i] = base[i] + tight * alt[i] * C_A;
+  if (cfg.micro) microOf(cfg).forEach((c, i) => { out[i + 1] += c; if (i < 2) out[i + 8] += c; }); // the listener's own microtuning
   out[10] = out[3] + sgn * 1200; out[11] = out[4] + sgn * 1200;
   return out;
 }
@@ -87,7 +91,7 @@ function noteOf(cfg, k, i) {
   const sgn = cfg.dir === 'desc' ? -1 : 1, f = parseFrame(cfg.frame);
   const D1 = f.o * 7 + f.L, Di = D1 + sgn * (i - 1);
   const nat = D => Math.floor(D / 7) * 1200 + NAT[mod(D, 7)];
-  const c = centsOf(Object.assign({}, cfg, { temper: 'pyth' }), k)[i];
+  const c = centsOf(Object.assign({}, cfg, { temper: 'pyth', micro: '' }), k)[i];
   const acc = Math.round((c - (nat(Di) - nat(D1))) / C_A);
   return { L: mod(Di, 7), o: Math.floor(Di / 7), acc };
 }
@@ -187,13 +191,21 @@ const READINGS = {
     [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
     [[K, 2, 'kitme'], [Q, 3, 'qablite'], [K, 1, 'kitme'], [Q, 4, 'qablite'], [K, 2, 'kitme']]
   ] },
-  Du14: { name: 'Dumbrill 2014', short: 'Dumbrill 2014', year: 2014, note: 'ARAM 26 (2014), “Author’s interpretation of H6”: every line 36 quavers. Line 5 ends titimišarte 3, uštamari only marks the end of the introduction; l. 10 has five terms.', lines: [
+  Du14: { name: 'Dumbrill 2014 (ARAM 26)', short: 'Dumbrill 2014', year: 2014, note: 'ARAM 26 (2014), “Author’s interpretation of H6”: every line 36 quavers. Line 5 ends titimišarte 3, uštamari only marks the end of the introduction; l. 10 has five terms.', lines: [
     [[Q, 3, 'qablite'], [R, 1, 'irbute'], [Q, 3, 'kablite'], [SH, 1, 'šaḫri'], [TI, 3, 'titimišarte'], ['@', null, 'uštamari']],
     [[TI, 2, 'titimišarte'], [Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [SS, 2, 'šaššate']],
     [[E, 1, 'umbube'], [SS, 1, 'šaššate'], [R, 2, 'irbute'], [N, 1, 'nadqabli'], [TQ, 1, 'titar qabli'], [TI, 4, 'titimišarte']],
     [[Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 4, 'šaššate'], [R, 1, 'irbute'], [N, 1, 'nadqabli'], [SH, 2, 'šaḫri']],
     [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
     [[K, 2, 'kitme'], [Q, 1, 'qablite'], [K, 2, 'kitme'], [Q, 2, 'qablite'], [K, 1, 'kitme']]
+  ] },
+  Du17: { name: 'Dumbrill 2014 onwards, maqamised (Gibson 2026, illus. 17)', short: 'Dumbrill maqamised', year: 2017, note: 'The terms and numerals printed over the staves in Gibson 2026, illus. 17. Against the score in ARAM 26 (2014): l. 5 ends with uštamari alone, played a b c with a pause; l. 7 has šaššate 2 irbute 3 … titimišarte 2; l. 10 reads kitme 2, qablite 3, kitme 1, qablite 4, kitme 4. In ll. 7 and 10 some held notes do not have the length of the numeral above them (šaššate 2 lasts three beats, titimišarte 2 four, kitme 4 two); they are played as the staff has them.', lines: [
+    [[Q, 3, 'qablite'], [R, 1, 'irbute'], [Q, 3, 'qablite'], [SH, 1, 'šaḫri'], ['@', null, 'uštamari']],
+    [[TI, 2, 'titimišarte'], [Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [SS, 2, 'šaššate']],
+    [[E, 1, 'umbube'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [N, 1, 'natqabli'], [TQ, 1, 'titarqabli'], [TI, 2, 'titimisarte']],
+    [[Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 4, 'šaššate'], [R, 1, 'irbute'], [N, 1, 'natqabli'], [SH, 2, 'šaḫri']],
+    [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
+    [[K, 2, 'kitme'], [Q, 3, 'qablite'], [K, 1, 'kitme'], [Q, 4, 'qablite'], [K, 4, 'kitme']]
   ] },
   T: { name: 'Thiel 1977', short: 'Thiel', year: 1977, note: 'Follows D&L; divides uš-ta-ma a-ri.', lines: variant(DL_LINES, { '0.5': { 2: 'uš-ta-ma a-ri' } }) },
   Kr: { name: 'Krispijn 2002', short: 'Krispijn', year: 2002, note: 'Follows D&L with Hurrian -e/-le endings.', lines: variant(DL_LINES, {
@@ -205,7 +217,7 @@ const READINGS = {
   Gi: { name: 'Gibson 2026', short: 'Gibson', year: 2026, note: 'D&L, rechecked on photographs: 4 may be 5 in ll. 8–10; l. 7 irbute 1[+x]; the last numeral is damaged.', lines: DL_LINES }
 };
 READINGS.Wu = { name: 'Wulstan 1971 (on Laroche)', short: 'Wulstan', year: 1971, note: 'Laroche 1968 as Wulstan transcribes it: he supplies [šaššate] for “X-X-te” in l. 6 and gives a note to tup-pu-nu in l. 7. The unread term in l. 5 gets no note.', lines: variant(READINGS.L.lines, { '1.3': [SS, 2, '[ša-aš-ša-te]'] }) };
-{ const order = ['DL', 'L', 'Wu', 'Ki', 'DG', 'Du', 'Du14', 'T', 'Kr', 'Gi']; const copy = Object.assign({}, READINGS); for (const k of Object.keys(READINGS)) delete READINGS[k]; for (const k of order) READINGS[k] = copy[k]; }
+{ const order = ['DL', 'L', 'Wu', 'Ki', 'DG', 'Du', 'Du14', 'Du17', 'T', 'Kr', 'Gi']; const copy = Object.assign({}, READINGS); for (const k of Object.keys(READINGS)) delete READINGS[k]; for (const k of order) READINGS[k] = copy[k]; }
 const LINE_NUMS = [5, 6, 7, 8, 9, 10];
 
 function parseNum(raw) { // → {v, d, alt}
@@ -242,8 +254,8 @@ const PRESETS = {
               blurb: 'Not a rendition: Koitabashi gives none (1996: 19–20; 1998: 378–79). After the Hebrew accents (teʿamim), each term names a melodic formula that starts on its first string and ends on its second, and the numeral counts how often the formula is repeated; he adds that one formula may go to each word. He does not say what lies between the first and last notes, so the page fills the formula by step (qablite 5–2 = g′ f′ e′ d′). Ascending scale, since he follows Kilmer, Crocker and Brown in taking nīd qabli for Lydian; the durations are the page’s.' },
   dumbrill: { name: 'Dumbrill', year: '1998/2005', cfg: { reading: 'Du', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill' },
               blurb: 'Descending “enneatonic” e″–d′. Primaries are falling five-note runs from the first string (qablite = a′ g′ f′ e′ d′; kitme reaches a c′ below the lyre), secondaries rising three-note runs; run notes are quavers, and the numeral holds the last note for two quavers per unit. uštamari is a falling scale from d″. Played from Plate 5 of the 2005 edition (the book first appeared in 1998), which differs from his own Fig. 5 in ll. 7 and 10.' },
-  dumbrill14: { name: 'Dumbrill', year: '2014', cfg: { reading: 'Du14', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill14' },
-              blurb: 'ARAM 26 (2014). The same rules, but every line now comes to 36 quavers: l. 5 ends titimišarte 3 and uštamari is no longer played, l. 7 and l. 10 are re-read. The printed version is diatonic; the maqām colouring (bayātī, ḥijāz) came from the musicians at his 2011 Damascus presentation and 2012 recording, and is not in the score.' },
+  dumbrill14: { name: 'Dumbrill', year: '2014 onwards, maqamised', cfg: { reading: 'Du17', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill14' },
+              blurb: 'The maqamised version: after playing his reading to maqām musicians in 2011, Dumbrill wrote their inflections into the score, in commas of 22.64 cents. The author of this page has seen it in a printed volume of 2014; Gibson dates its publication to 2017 and the work on it to 2005–2024. Entered note for note from Gibson 2026, illus. 17. The same string is bent differently from line to line (f stands plain, 1 comma, a semitone or 5 commas sharp), so no single tuning of the lyre gives this version. Its key does not explain the bare ♯ and ♭; they are played as 100 cents.' },
   monzo:    { name: 'Monzo', year: '2000', cfg: { reading: 'DL', dir: 'asc', frame: 'G2', mode: 'dyad', num: 'hold', use89: false, unit: 1 },
               blurb: 'Unpublished web reading. Dyads in bass clef (kablite = A + d), each held for the numeral’s number of crotchets.' },
   krispijn: { name: 'Krispijn', year: '2002', cfg: { reading: 'Kr', dir: 'desc', frame: 'E5', mode: 'dyad', num: 'repeat', use89: false, unit: 1 },
@@ -254,7 +266,7 @@ const PRESETS = {
               blurb: 'Tablature only: string numbers joined by ±, together or in turn; numerals left uninterpreted. Playback auditions each pair three ways (a, b, a + b).' }
 };
 const PRESET_ORDER = ['wulstan', 'kilmer', 'dg', 'vitale', 'cerny', 'west', 'koitabashi', 'hagel', 'dumbrill', 'monzo', 'krispijn', 'dumbrill14', 'gibson'];
-const DEFAULT_CFG = { reading: 'DL', dir: 'desc', frame: 'E5', mode: 'dyad', path: 'direct', num: 'repeat', use89: false, double: false, tenAs: 0, finalHold: 0, skipUnread: false, lineGap: 0, tenRest: false, vitale: false, unit: 1, plusx: 1, four5: 4, final: 'r', temper: 'pyth', qual: 'octave', singles: false, pub: null, embDur: 0, ustRest: 0 };
+const DEFAULT_CFG = { reading: 'DL', dir: 'desc', frame: 'E5', mode: 'dyad', path: 'direct', num: 'repeat', use89: false, double: false, tenAs: 0, finalHold: 0, skipUnread: false, lineGap: 0, tenRest: false, vitale: false, unit: 1, plusx: 1, four5: 4, final: 'r', temper: 'pyth', micro: '', qual: 'octave', singles: false, pub: null, embDur: 0, ustRest: 0 };
 
 /* ---------- realization ---------- */
 function DICHclsOf(a, b) { const d = Math.min(Math.abs(a - b), 7 - Math.abs(a - b)); return d === 3 ? 'p' : d === 2 ? 's' : 'n'; }
@@ -395,13 +407,13 @@ const PUB = {
     ['e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'd4:.5 e4:.5 f4:4'],
     ['g4:.5 f4:.5 e4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:3', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:1', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:4', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:2']
   ] },
-  dumbrill14: { src: 'Dumbrill 2014, “Author’s interpretation of H6” (36/8 per line)', lines: [
-    ['a4:.5 g4:.5 f4:.5 e4:.5 d4:3', 'd4:.5 e4:.5 f4:1', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:3', 'f4:.5 g4:.5 a4:1', 'a4:.5 b4:.5 c5:3', ''],
-    ['a4:.5 b4:.5 c5:2', 'g4:.5 a4:.5 b4:1', 'f4:.5 g4:.5 a4:2', 'e4:.5 f4:.5 g4:2', 'd4:.5 e4:.5 f4:3', 'e4:.5 f4:.5 g4:2'],
-    ['c5:.5 b4:.5 a4:.5 g4:.5 f4:1', 'e4:.5 f4:.5 g4:1', 'd4:.5 e4:.5 f4:2', 'b4:.5 a4:.5 g4:.5 f4:.5 e4:1', 'b4:.5 c5:.5 d5:1', 'a4:.5 b4:.5 c5:4'],
-    ['g4:.5 a4:.5 b4:1', 'f4:.5 g4:.5 a4:2', 'e4:.5 f4:.5 g4:4', 'd4:.5 e4:.5 f4:1', 'b4:.5 a4:.5 g4:.5 f4:.5 e4:1', 'f4:.5 g4:.5 a4:2'],
-    ['e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'd4:.5 e4:.5 f4:4'],
-    ['g4:.5 f4:.5 e4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:1', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:2', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:1']
+  dumbrill14: { src: 'Dumbrill 2014 onwards, “Oriental-style interpretation and maqamized modification”, in Gibson 2026, illus. 17', lines: [
+    ['a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'd4:.5 e4b3:.5 f4#:1', 'a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'f4#:.5 g4:.5 a4:1', 'a4:.5 b4b3:.5 c5:4'],
+    ['a4:.5 b4:.5 c5:2', 'g4:.5 a4:.5 b4b1:1', 'f4#:.5 g4:.5 a4:2', 'e4b3:.5 f4#:.5 g4:2', 'd4:.5 e4b3:.5 f4#:3', 'e4b3:.5 f4#:.5 g4:2'],
+    ['c5:.5 b4#1:.5 a4b4:.5 g4:.5 f4#1:1', 'e4#2:.5 f4#1:.5 g4:3', 'd4:.5 e4:.5 f4#1:2', 'b4:.5 a4b:.5 g4:.5 f4#1:.5 e4#1:1', 'b4:.5 c5#1:.5 d5#1:2', 'a4#1:.5 b4#1:.5 c5#1:4'],
+    ['g4:.5 a4:.5 b4:1', 'f4:.5 g4:.5 a4:2', 'e4:.5 f4:.5 g4#5:4', 'd4:.5 e4:.5 f4:1', 'b4:.5 a4b:.5 g4:.5 f4:.5 e4:1', 'f4:.5 g4#5:.5 a4:2'],
+    ['e4:.5 f4:.5 g4#5:2', 'f4:.5 g4#5:.5 a4:1', 'e4:.5 f4:.5 g4#:2', 'f4:.5 g4#5:.5 a4:1', 'e4:.5 f4#1:.5 g4#5:2', 'd4:.5 e4#1:.5 f4#1:4'],
+    ['g4#1:.5 f4#5:.5 e4b4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'g4#1:.5 f4#5:.5 e4b2:.5 d4#1:.5 c4#1:1', 'a4#1:.5 g4#1:.5 f4#:.5 e4b3:.5 d4:3', 'g4:.5 f4#:.5 e4b3:.5 d4:.5 c4:2']
   ] },
   /* Kilmer 1974, Figs 7–8: one dyad per syllable, the notation lines re-ordered under the four lyric lines */
   kilmer: { src: 'Kilmer 1974, Figs 7–8 (dyads, one per syllable)', order: [
@@ -412,6 +424,8 @@ const PUB = {
     { li: 0, slots: [4], count: 5, lab: 'closing · WE-WA-ḪA-NU-KU' }, { li: 0, slots: [4], count: 5, lab: 'closing · WE-WA-ḪA-NU-KU' }
   ] }
 };
+/* a note of a published score may carry an accidental: f4# e4b as usual (a semitone), f4#5 e4b3 = so many commas */
+function inflect(p) { const m = /^([a-g]\d)([#b])(\d?)$/.exec(p); return m ? { p: m[1], c: (m[2] === '#' ? 1 : -1) * (m[3] ? m[3] * COMMA : 100), acc: (m[2] === '#' ? '♯' : '♭') + m[3] } : { p, c: 0, acc: '' }; }
 function pitchD(p) { const m = /^([a-g])(\d)$/.exec(p); return m ? Number(m[2]) * 7 + 'cdefgab'.indexOf(m[1]) : null; }
 function stringOfPitch(cfg, p) { const f = parseFrame(cfg.frame), D1 = f.o * 7 + f.L, D = pitchD(p); return cfg.dir === 'desc' ? 1 + (D1 - D) : 1 + (D - D1); }
 function realizePub(cfg, pub) {
@@ -423,7 +437,7 @@ function realizePub(cfg, pub) {
       if (tok[0] === '!') { marks.push({ t, label: tok.slice(1).replace(/_/g, ' '), kind: 'voice' }); continue; }
       const [ps, ds] = tok.split(':'), d = ds.includes('/') ? ds.split('/').reduce((a, b) => a / b) : Number(ds);
       if (ps === 'r') ev.push({ t, d, s: [], kind: 'rest', u: u.idx });
-      else { const ss = ps.split('+').map(p => stringOfPitch(cfg, p)); ev.push({ t, d, s: ss, kind: ss.length > 1 ? 'dyad' : 'note', u: u.idx }); }
+      else { const q = ps.split('+').map(inflect), ss = q.map(x => stringOfPitch(cfg, x.p)); ev.push(Object.assign({ t, d, s: ss, kind: ss.length > 1 ? 'dyad' : 'note', u: u.idx }, q.some(x => x.c) ? { c: q.map(x => x.c), acc: q.map(x => x.acc) } : {})); }
       t += d;
     }
   };
@@ -471,4 +485,4 @@ const COLOPHON = [
   ['Krispijn 2002', '[an-nu]-ú za-am-ma-rum ša ni-id-kib-li za-l[u]-z[i …] šu ᴵam-mu-ra-bi']
 ];
 
-if (typeof module !== 'undefined') module.exports = { PUB, realizePub, freqAt, noteAt, stringOfPitch, TEMPER, realizeLines, unitsOf, DICH, CBS_PAIRS, CYCLE, TIGHTEN, FIFTHS_RING, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, alterations, tuningName, unclearOf, stepString, loosenString, stepPattern, centsOf, noteOf, helm, sci, freqs, intervalOf, greekOf, realize, lineSums, occurrences, units, runPath, LYR, C_A };
+if (typeof module !== 'undefined') module.exports = { microOf, COMMA, inflect, PUB, realizePub, freqAt, noteAt, stringOfPitch, TEMPER, realizeLines, unitsOf, DICH, CBS_PAIRS, CYCLE, TIGHTEN, FIFTHS_RING, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, alterations, tuningName, unclearOf, stepString, loosenString, stepPattern, centsOf, noteOf, helm, sci, freqs, intervalOf, greekOf, realize, lineSums, occurrences, units, runPath, LYR, C_A };
