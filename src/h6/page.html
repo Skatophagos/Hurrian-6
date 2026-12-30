@@ -41,7 +41,7 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-#soundBtn{white-space:nowrap}
+#soundBtn{white-space:nowrap;font-size:16px;font-weight:700;padding:9px 16px;border-color:var(--lapis);border-radius:9px}#soundBtn[aria-pressed="true"]{background:var(--lapis-wash)}#soundBtn[aria-pressed="false"]{color:var(--ink2);border-style:dashed}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-text);font-size:16.5px;line-height:1.55;margin:0}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -73,8 +73,8 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--rule);border
 .inlay{height:7px;margin-top:24px;background:repeating-linear-gradient(90deg,var(--lapis) 0 12px,transparent 12px 15px,var(--shell) 15px 19px,transparent 19px 22px,var(--carn) 22px 27px,transparent 27px 30px,var(--gold) 30px 34px,transparent 34px 37px);opacity:.9;border-block:1px solid var(--rule)}
 
 /* layout */
-.layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:28px;padding-block:22px 40px;align-items:start}
-.bench{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);background:var(--panel);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:16px 16px 14px;min-width:0}
+.layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:28px;padding-block:16px 40px;align-items:start}
+.bench{scrollbar-width:thin;position:sticky;top:calc(var(--strip,0px) + 14px);background:var(--panel);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:16px 16px 14px;min-width:0}
 .bench-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .tun-name{font-size:28px;font-style:italic;line-height:1.1;margin-top:2px}
 .tun-meta{font-size:13.5px;color:var(--ink2);margin-top:4px}
@@ -83,8 +83,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--rule);border
 .bench-info{font-size:14px;min-height:2.8em;border-top:1px solid var(--rule);padding-top:8px;color:var(--ink2)}
 .bench-info b{color:var(--ink);font-weight:700}
 .bench-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.micro{border:1px solid var(--rule);border-radius:9px;margin-top:12px;padding:0 12px}.micro summary{cursor:pointer;padding:9px 0;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--ink2)}
-.bench-snd{display:flex;gap:6px 14px;flex-wrap:wrap;margin:2px 0 10px}.bench-snd label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink2)}.bench-snd select{max-width:100%;min-height:30px;font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:2px 6px}
+.bench-snd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin:6px 0 12px;padding:10px 12px;border:1px solid var(--lapis);border-radius:10px;background:var(--lapis-wash)}.bench-snd label{display:contents}.bench-snd span{font-weight:700;font-size:16px}.bench-snd select{width:100%;min-width:0;min-height:36px;background:var(--panel);color:var(--ink);border:1px solid var(--lapis);border-radius:7px;padding:3px 8px;font-size:15.5px;cursor:pointer}
 .micro label.by-score input{opacity:.55}.micro label.by-score output{color:var(--carn)}
 .micro label{display:grid;grid-template-columns:38px 30px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;min-height:30px}.micro label span{font-family:var(--f-mono);font-size:12px;color:var(--ink2)}.micro input{width:100%;accent-color:var(--carn)}.micro output{font-family:var(--f-mono);font-size:12px;text-align:right}
 .micro select{width:100%;margin:8px 0 0;min-height:32px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:3px 6px}.micro .hint{margin:8px 0 10px}
@@ -106,22 +105,20 @@ a.chip{text-decoration:none}a.chip:hover{border-color:currentColor}
 .chip.gold{border-color:var(--gold);color:var(--gold);background:var(--gold-wash)}
 
 /* tabs */
-.tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);margin-bottom:22px}
-.tabs{position:relative;display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;margin-bottom:-1px;scrollbar-width:none;overscroll-behavior-x:contain}
-.tabs::-webkit-scrollbar{display:none}
-.tab{font-family:var(--f-mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;border:0;background:none;padding:13px 12px 11px;cursor:pointer;color:var(--ink3);border-bottom:2px solid transparent;white-space:nowrap;text-decoration:none}
+.tabbar{position:sticky;top:var(--strip,env(safe-area-inset-top,0px));z-index:5;background:var(--bg);border-bottom:2px solid var(--lapis);padding:7px 0 8px;margin-bottom:20px}
+.tabs{position:relative;display:flex;flex-wrap:wrap;gap:6px}
+.tab{font-weight:700;font-size:15px;line-height:1.3;padding:5px 12px 6px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);white-space:nowrap;text-decoration:none;cursor:pointer}
+.tab:hover{border-color:var(--lapis);color:var(--lapis)}.tab[aria-selected="true"]{background:var(--lapis);border-color:var(--lapis);color:var(--bg)}
+@media (max-width:980px){.tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}.tabs::-webkit-scrollbar{display:none}} /* one row to be pushed along where there is little room */
+@media (min-width:981px) and (max-height:800px){.tabbar{position:relative;top:0}}
 /* when the tabs overflow: fade the cut edge and offer arrows */
 .tabbar.more-r .tabs{-webkit-mask-image:linear-gradient(to left,transparent 30px,#000 72px);mask-image:linear-gradient(to left,transparent 30px,#000 72px)}
 .tabbar.more-l .tabs{-webkit-mask-image:linear-gradient(to right,transparent 30px,#000 72px);mask-image:linear-gradient(to right,transparent 30px,#000 72px)}
 .tabbar.more-l.more-r .tabs{-webkit-mask-image:linear-gradient(to right,transparent 30px,#000 72px,#000 calc(100% - 72px),transparent calc(100% - 30px));mask-image:linear-gradient(to right,transparent 30px,#000 72px,#000 calc(100% - 72px),transparent calc(100% - 30px))}
-.tabs-arrow{position:absolute;top:0;bottom:0;width:32px;display:flex;align-items:center;justify-content:center;border:0;padding:0 0 2px;background:transparent;color:var(--ink2);font-family:var(--f-text);font-size:28px;line-height:1;cursor:pointer;z-index:1}
+.tabs-arrow{position:absolute;top:0;bottom:0;width:32px;display:flex;align-items:center;justify-content:center;border:0;padding:0 0 2px;background:transparent;color:var(--lapis);font-family:var(--f-text);font-weight:700;font-size:32px;line-height:1;cursor:pointer;z-index:1}
 .tabs-arrow.prev{left:0}.tabs-arrow.next{right:0}
 .tabs-arrow[hidden]{display:none}
-.tabs-arrow:hover{color:var(--lapis)}
 .tabs-arrow:focus-visible{outline:2px solid var(--lapis);outline-offset:-4px;border-radius:6px}
-.tab:hover{color:var(--ink)}
-.tab .nocase{text-transform:none}
-.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--lapis)}
 .view-head{display:grid;gap:6px;margin-bottom:18px}
 .view-head h2{font-size:clamp(28px,3.2vw,38px);line-height:1.05}
 .view-head p{max-width:72ch;color:var(--ink2);margin:0}
@@ -133,27 +130,52 @@ a.chip{text-decoration:none}a.chip:hover{border-color:currentColor}
 .preset b{font-weight:700;font-size:15px}
 .preset span{font-family:var(--f-mono);font-size:11px;color:var(--ink3)}
 .preset:hover{border-color:var(--lapis)}
-.preset[aria-checked="true"]{background:var(--lapis-wash);border-color:var(--lapis)}
-.preset[aria-checked="true"] b{color:var(--lapis)}
+.preset[aria-checked="true"],.preset[aria-pressed="true"]{background:var(--lapis-wash);border-color:var(--lapis)}
+.preset[aria-checked="true"] b,.preset[aria-pressed="true"] b{color:var(--lapis)}
 .preset.custom[aria-checked="true"]{background:var(--gold-wash);border-color:var(--gold)}
 .preset.custom[aria-checked="true"] b{color:var(--gold)}
 .preset-card{margin:14px 0 4px;display:grid;gap:8px}
 .preset-card p{margin:0;max-width:78ch}
 .preset-card .chips{display:flex;flex-wrap:wrap;gap:6px}
-details.hyp{border:1px solid var(--rule);border-radius:9px;background:var(--panel);margin:12px 0 16px}
-details.hyp summary{cursor:pointer;padding:10px 14px;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
-.hyp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px;padding:4px 14px 16px}
+/* what is folded away has a bar that is plainly a button */
+.fold,.panel{border:1px solid var(--lapis);border-radius:10px;background:var(--panel);overflow:hidden;margin:12px 0 16px}
+.panel-h{background:var(--lapis-wash);padding:10px 18px 11px}.panel-h b{display:block;font-size:18px;line-height:1.25}.panel-h small{font-size:14px;line-height:1.35;color:var(--ink2)}
+.fold>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1px 14px;align-items:center;cursor:pointer;list-style:none;background:var(--lapis-wash);color:var(--ink);padding:11px 14px 11px 18px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"";grid-row:1/span 2;width:9px;height:9px;border:solid var(--lapis);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .15s}
+.fold[open]>summary::before{transform:translateY(-2px) rotate(45deg)}
+.fold>summary b{font-size:18px;line-height:1.25}.fold>summary small{grid-column:2;font-size:14px;line-height:1.35;color:var(--ink2)}
+.fold .do{grid-column:3;grid-row:1/span 2;border:1px solid var(--lapis);border-radius:7px;background:var(--panel);color:var(--lapis);padding:5px 13px;font-size:15px}.fold .do i{font-style:normal}.fold:not([open]) .do i+i,.fold[open]>summary .do i:first-child{display:none}
+.fold>summary:hover .do{background:var(--lapis);color:var(--bg)}.fold>summary:focus-visible{outline-offset:-3px}
+.fold.micro{margin:12px 0 0}.micro>summary{padding:9px 10px 9px 14px;column-gap:11px}.micro>summary b{font-size:16px}.micro>summary small{font-size:13px}.micro .do{padding:4px 10px;font-size:14px}.micro-in{padding:8px 12px 2px}
+.tab-in{padding:14px}
+.hyp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px;padding:14px 18px 16px}
 .field{display:grid;gap:4px;min-width:0}
 .field label{font-size:13.5px;color:var(--ink2)}
 .field select{width:100%;border:1px solid var(--rule);background:var(--bg);border-radius:6px;padding:6px 8px;font-size:14.5px}
 .field select:disabled{opacity:.45}
 .hyp-sub{grid-column:1/-1;border-top:1px dashed var(--rule);padding-top:10px;margin-top:2px}
 
+/* the play bar: at the head of the page, and it stays there; below it what is played */
+.strip{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding:12px 0 6px}
+.player{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:9px 14px 9px 10px;border:2px solid var(--lapis);border-radius:12px;background:var(--lapis-wash)}
+#playBtn .of{font-weight:400;opacity:.8;white-space:nowrap}#playBtn{min-width:148px;white-space:nowrap;justify-content:center;font-size:18px;font-weight:700;padding:8px 18px}
+.player label,.choice label{display:flex;align-items:center;gap:9px;font-size:15.5px;min-width:0}.sl{flex:1 1 190px}.sl input[type=range]{flex:1;min-width:70px;width:70px;accent-color:var(--lapis)}.sl output{min-width:4.6ch;font-family:var(--f-mono);font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.choice{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:2px 14px 0}.choice .dur{margin-left:auto}
+.player select,.choice select{min-height:36px;min-width:0;max-width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--lapis);border-radius:7px;padding:3px 8px;font-size:15.5px;cursor:pointer}
+/* beside a wide page the lyre has a scroll bar of its own when it needs one, and hands the wheel on at its end; on a narrow one the page alone scrolls */
+@media (min-width:981px){.bench{overflow-y:auto}}
+@media (max-width:980px){.strip{padding:8px 0 4px}.player{flex-wrap:nowrap;gap:8px 14px;padding:7px 12px 7px 8px}.choice{padding-top:6px}.choice .dur{margin-left:0}}
+@media (max-width:560px){.player select{flex:1}#playBtn{min-width:132px;padding-inline:12px}.choice label{flex:1 1 100%}.choice select{flex:1}}
+@media (max-height:520px){.strip{position:static}.tabbar{position:relative;top:0}}
+
+/* inside the Royal Game of Ur, whose panel has a title, a language and a sound of its own */
+.guest{overscroll-behavior:contain}.guest .mast,.guest #soundBtn{display:none}.guest .strip{padding-top:10px}
+
 /* transport */
 .transport{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 16px;padding:10px 12px;border:1px solid var(--rule);border-radius:9px;background:var(--panel)}
 .transport label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
 .transport select{border:1px solid var(--rule);background:var(--bg);border-radius:6px;padding:4px 6px;font-size:14px}
-.transport input[type=range]{width:120px;accent-color:var(--lapis)}
 .transport output,.dur{font-family:var(--f-mono);font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .transport .spacer{flex:1}
 .toggle{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2)}
@@ -182,11 +204,11 @@ details.hyp summary{cursor:pointer;padding:10px 14px;font-family:var(--f-mono);f
 .tile.sel{border-color:var(--lapis);box-shadow:0 0 0 1px var(--lapis) inset}
 .tile.now{background:var(--lapis-wash);border-color:var(--lapis);transform:translateY(-1px)}
 .no-cf .tile .cf{display:none}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink3);margin:10px 0 0 52px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13px;color:var(--ink3);margin:0 0 12px 52px}
 .legend i{font-style:normal;display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
 
 /* inspector */
-.inspector{margin:14px 0 0 52px;border:1px solid var(--rule);border-left:3px solid var(--lapis);border-radius:8px;background:var(--panel);padding:14px 16px;display:grid;gap:10px}
+.inspector{margin:0 0 16px;border:1px solid var(--rule);border-left:3px solid var(--lapis);border-radius:8px;background:var(--panel);padding:14px 16px;display:grid;gap:10px}
 .insp-top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
 .insp-top .cf{font-size:30px}
 .insp-top .tl{font-size:22px}
@@ -225,6 +247,7 @@ details.hyp summary{cursor:pointer;padding:10px 14px;font-family:var(--f-mono);f
 .r-rest{fill:url(#hatch)}
 .r-mark{stroke:var(--carn);stroke-dasharray:3 3;stroke-width:1.2}
 .r-mark-t{font-family:var(--f-text);font-style:italic;font-size:11.5px;fill:var(--carn)}
+.r-ph{stroke:var(--carn);stroke-width:2}
 #ph{position:absolute;left:-1px;top:0;width:2px;background:var(--carn);visibility:hidden;will-change:transform;pointer-events:none}
 .r-slab{font-family:var(--f-mono);font-size:11px;fill:var(--ink2)}
 .r-snote{font-family:var(--f-text);font-size:11.5px;fill:var(--ink3)}
@@ -344,9 +367,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .cmp td:first-child{white-space:nowrap;font-weight:700}
 
 /* sources */
-.biblio{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.biblio{display:grid;gap:22px;max-width:92ch}.cards.one{grid-template-columns:minmax(0,1fr);max-width:92ch}
+#view-sources>h3{font-size:25px;margin:34px 0 14px}.biblio h4,.biblio h3{margin-top:0}
 .biblio ul{margin:0;padding-left:18px}
-.biblio li{margin-bottom:6px;font-size:14.5px}
+.biblio li{margin-bottom:7px;font-size:15.5px}
 .prose{max-width:74ch}
 footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px;color:var(--ink3)}
 
@@ -451,10 +475,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
 .transl .mono{font-size:11px;margin-right:6px}
 
 /* appendix B: fragments */
-.fr-ctl{flex-wrap:wrap;gap:10px 18px}
-.fr-ctl label{display:inline-flex;gap:8px;align-items:center;font-size:14px}
-.fr-ctl select{max-width:280px}
-.fr-rule-note{font-size:14px;margin:8px 0 0}
+.fr-rule-note{font-size:14.5px;margin:0;padding:0 18px 14px;color:var(--ink2)}
 .big-row{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0 10px}
 .frtab td{font-size:14px;white-space:nowrap}
 .frtab td.wrap{white-space:normal;min-width:160px}
@@ -464,7 +485,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
 .frterms td.wrap{white-space:normal;min-width:200px}
 .frterms td:first-child{white-space:nowrap}
 .frag-list{display:grid;gap:14px;margin-top:22px}
-.fcard{border:1px solid var(--rule);border-radius:12px;background:var(--panel);padding:14px 16px;scroll-margin-top:60px;min-width:0}
+.fcard{border:1px solid var(--rule);border-radius:12px;background:var(--panel);padding:14px 16px;scroll-margin-top:calc(var(--strip,0px) + var(--tabs,60px) + 12px);min-width:0}.fcard.on{border-color:var(--lapis);box-shadow:0 0 0 1px var(--lapis)}
 .fcard header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px}
 .fcard h4{font-family:var(--f-display);font-weight:400;font-size:24px;margin:0}
 .fcard .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -491,7 +512,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
 .fr-roll{width:100%;height:64px;display:block;background:var(--bg);border-radius:6px;color:var(--ink)}
 .r-sharp{fill:var(--carn)!important}
 .r-fill{fill-opacity:.26;stroke-width:1;stroke-opacity:.6;vector-effect:non-scaling-stroke} .r-dyad.r-fill{stroke:var(--lapis)} .r-note.r-fill{stroke:var(--gold)} .r-emb.r-fill{stroke:var(--carn)} .r-drone.r-fill,.r-aud.r-fill{stroke:var(--ink2)}
-.fr-as{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fr-as{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:14px 18px 0}.fr-as>span{font-weight:700;margin-right:6px}
 .fr-notes{margin-top:8px;font-size:13.5px}
 .fr-notes summary,.fr-lyr summary{cursor:pointer;color:var(--ink2);font-size:13.5px}
 .fr-notes div{margin:3px 0}
@@ -539,7 +560,8 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
   .sg-pop{position:fixed;left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:52vh}
   body{font-size:16px}
   .tline{grid-template-columns:30px minmax(0,1fr)}
-  .legend,.inspector{margin-left:0}
+  .legend{margin-left:0}
+  .fold>summary{grid-template-columns:auto minmax(0,1fr)}.fold .do{display:none}
   .tile{min-width:64px;padding:5px 7px}
   .mrow{grid-template-columns:minmax(0,1fr)}
   .roll-body{grid-template-columns:50px minmax(0,1fr)}
@@ -563,6 +585,19 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
   <div class="wrap"><div class="inlay" aria-hidden="true"></div></div>
 </header>
 
+<div class="strip" id="strip"><div class="wrap"><div class="player" role="group" aria-label="Playing">
+  <button id="playBtn" class="btn primary" type="button"><span class="ico">▶</span> Play</button>
+  <select id="loopSel" aria-label="Repeat"><option value="once">Play once</option><option value="one">Repeat</option><option value="all">All readings in turn</option></select>
+  <label class="sl" for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" step="2" value="84"><output id="bpmOut" for="bpm">84</output></label>
+  <label class="sl" for="human" title="Changes moments, strength and tone, never the notes. At none everything is even, just as the rules have it">Human touch <input type="range" id="human" min="0" max="100" step="5"><output id="humanOut" for="human"></output></label>
+  <label class="sl" for="vol">Volume <input type="range" id="vol" min="0" max="100" step="5"><output id="volOut" for="vol"></output></label>
+</div></div></div>
+<div class="wrap"><div class="choice">
+  <label for="pieceSel">Piece <select id="pieceSel"></select></label>
+  <label for="readSel">Reading <select id="readSel"></select></label>
+  <label for="lineSel" id="lineLab">Lines <select id="lineSel"></select></label>
+  <span class="dur" id="durOut"></span>
+</div></div>
 <div class="wrap layout">
   <aside class="bench" aria-label="Lyre">
     <div class="bench-head">
@@ -575,10 +610,10 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
     </div>
     <svg id="lyre" viewBox="0 0 400 430" aria-label="Lyre with nine strings"></svg>
     <p class="hint">Keys <kbd>1</kbd>–<kbd>9</kbd> pluck · drag across the strings to strum</p>
-    <div class="bench-snd" id="benchSnd"><label><span>Instrument</span><select id="toneSel"><option value="harp">Harp, long ringing</option><option value="lyre">Lyre, short</option></select></label><label><span>Pitch</span><select id="lowSel"><option value="1">an octave lower</option><option value="0">as written</option></select></label></div>
+    <div class="bench-snd" id="benchSnd"><label><span>Instrument</span><select id="toneSel"><option value="harp">Harp, long ringing</option><option value="lyre">Lyre, short</option></select></label><label><span>Pitch</span><select id="octSel"></select></label></div>
     <div class="bench-info" id="benchInfo">String 1 is the “front” string in Nabnītu XXXII. Pluck any string to see its name and pitch.</div>
     <div class="bench-foot" id="benchFoot"></div>
-    <details class="micro" id="micro"><summary id="microSum">Microtuning</summary><div id="microGrid"></div><select id="microSet" aria-label="Fill in a microtuning"></select><p class="hint">Cents added to each string; 22.64¢ is a comma. The notes of the reading stay the same.</p><p class="hint" id="microHint" hidden>This score prints inflections of its own, which change from note to note. The sliders show them for the line chosen and follow the score while it plays. A string moved by hand stays where it is put, in place of what is printed.</p></details>
+    <details class="fold micro" id="micro"><summary><b id="microSum">Microtuning</b><small>Move single strings by a few cents, or load a tuning</small><span class="do"><i>Change</i><i>Close</i></span></summary><div class="micro-in"><div id="microGrid"></div><select id="microSet" aria-label="Fill in a microtuning"></select><p class="hint">Cents added to each string; 22.64¢ is a comma. The notes of the reading stay the same.</p><p class="hint" id="microHint" hidden>This score bends its notes itself: the sliders show the line chosen and follow the music. A string you move stays where you put it, in place of what is printed.</p></div></details>
   </aside>
 
   <main>
@@ -600,25 +635,19 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
     <section class="view" id="view-score" role="tabpanel" aria-labelledby="t-score">
       <div class="view-head">
         <h2>Reading engine</h2>
-        <p>Each transcription of h.6 rests on a handful of decisions: which edition of the signs, which way the strings run, whether a term sounds as a pair or a run, and what the numeral counts. Load a scholar’s decisions, or change any of them. The tiles are the tablet’s own information; the roll beneath is what the chosen hypothesis makes of it.</p>
+        <p>Each transcription of h.6 rests on a handful of decisions: which edition of the signs, which way the strings run, whether a term sounds as a pair or a run, and what the numeral counts. Load a scholar’s decisions, then change any of them.</p>
       </div>
       <div class="presets" id="presets" role="radiogroup" aria-label="Scholar presets"></div>
       <div class="preset-card" id="presetCard"></div>
-      <details class="hyp" id="hyp"><summary>Settings for this reading</summary><div class="hyp-grid" id="hypGrid"></div></details>
-      <div class="transport">
-        <button id="playBtn" class="btn primary" type="button"><span class="ico">▶</span> Play</button>
-        <label for="lineSel">Lines <select id="lineSel"></select></label>
-        <label for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" step="2" value="84"><output id="bpmOut" for="bpm">84</output></label>
-        <span class="spacer"></span>
-        <label class="toggle" for="cfToggle"><input type="checkbox" id="cfToggle" checked> Cuneiform</label>
-        <span class="dur" id="durOut"></span>
-      </div>
-      <div class="tiles" id="tiles"></div>
+      <details class="fold" id="hyp"><summary><b>Settings for this reading</b><small>Edition of the signs, direction and pitch of the strings, how a pair sounds, what the numeral counts</small><span class="do"><i>Change</i><i>Close</i></span></summary><div class="hyp-grid" id="hypGrid"></div></details>
+      <details class="fold" id="tab"><summary><b>The tablet, line by line</b><small>Signs, strings and numeral of every term; tap one to see how it has been read and to hear it</small><span class="do"><i>Show</i><i>Hide</i></span></summary><div class="tab-in">
       <div class="legend" id="tileLegend">
+        <label class="toggle" for="cfToggle"><input type="checkbox" id="cfToggle" checked> Cuneiform</label>
         <span><i style="background:var(--gold)"></i>reads differently from D&amp;L 1975</span>
         <span><i style="background:var(--carn)"></i>numeral damaged or queried</span>
-        <span>Tap a tile to inspect and hear it</span>
       </div>
+      <div class="tiles" id="tiles"></div>
+      </div></details>
       <div class="inspector" id="insp" hidden></div>
       <div class="roll-shell">
         <div class="roll-head">
@@ -635,7 +664,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
     <section class="view" id="view-tuning" role="tabpanel" aria-labelledby="t-tuning" hidden>
       <div class="view-head">
         <h2>Retuning: UET VII 74</h2>
-        <p>The Old Babylonian “tuning text” U.7/80 (UET VII 74, with the duplicate UET VI/3 899) takes the <i>sammûm</i> through seven tunings. In each, six of the seven primary pairs are “clear” (<i>zakû</i>) and one is “not clear” (<i>la zakû</i>). Adjust one string and that pair clears, another goes unclear, and the tuning takes a new name. The diagram can be drawn two ways: as the seven-pointed star of CBS 1766, which lays out the same cycle with the strings in their own order, or as a modern ring of fifths.</p>
+        <p>The Old Babylonian “tuning text” U.7/80 (UET VII 74; duplicate UET VI/3 899) takes the <i>sammûm</i> through seven tunings. In each, six of the seven primary pairs are “clear” (<i>zakû</i>) and one is “not clear” (<i>la zakû</i>). Adjust one string and that pair clears, another goes unclear, and the tuning takes a new name.</p>
       </div>
       <div class="tune-grid">
         <figure class="wheel-fig"><div class="wheel-tools"><div class="seg" role="radiogroup" aria-label="Diagram"><button type="button" role="radio" data-wm="star">CBS 1766 star</button><button type="button" role="radio" data-wm="ring">Ring of fifths</button></div><label class="check small" id="thirdsLab"><input type="checkbox" id="thirdsTog"> thirds (7/2 star)</label><button class="btn small" type="button" id="traceBtn">Trace the star</button></div>
@@ -723,7 +752,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
       <div class="view-head">
         <span class="kicker">Appendix A</span>
         <h2>h.6 sign by sign</h2>
-        <p>A normalised copy drawn for this page: every sign of Dietrich &amp; Loretz’s text, set in standard Unicode cuneiform and laid out on the two joined pieces, with damage marked as the editors mark it. It is not a trace of a photograph or of a published hand copy, and the sign forms are not the Ugarit scribe’s. Click a sign.</p>
+        <p>Every sign of Dietrich &amp; Loretz’s text in standard Unicode cuneiform, laid out on the two joined pieces, with the damage marked as the editors mark it. Drawn for this page: neither traced from a photograph or a hand copy, nor in the hand of the scribe of Ugarit. Click a sign.</p>
       </div>
       <p class="sg-hint">Each lyric line runs across the obverse, over the edge (↷) and on along the reverse. Dashed line: the join between the two pieces.</p>
       <div class="sg-tools"><label class="check"><input type="checkbox" id="sgTr"> Transliteration under the signs</label><span class="sg-legend"><span><i class="sw-ok"></i>clear</span><span><i class="sw-dam"></i>damaged ˹ ˺</span><span><i class="sw-part"></i>partly restored</span><span><i class="sw-rest"></i>restored [ ]</span><span><i class="sw-lost"></i>lost</span><span><i class="sw-trace"></i>traces x</span><span><b class="qm">?</b>uncertain</span><span><b class="nogm">□</b>no Unicode glyph</span></span></div>
@@ -745,18 +774,20 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
       <div class="view-head">
         <span class="kicker">Appendix B</span>
         <h2>The other Hurrian pieces</h2>
-        <p>h.6 is the only tablet complete enough to perform, but some thirty other pieces from the same find carry the same notation. Here they are in Laroche’s editions (PRU III, 1955, for h.2–h.5; Ugaritica V, 1968, for h.7–h.30) or in Dumbrill’s 2005 transliteration, which restores more, each run through a scholar’s h.6 rules so that the fragments can be heard on the same terms. Restorations are kept in brackets and played as written; in Laroche’s text a broken term is named only where the surviving signs allow a single reading. Two of those scholars realised the pieces themselves: “As realised by” plays Hagel’s files of 1998 and the plates of Dumbrill 2005 as they stand. What happens where a tablet breaks off is a choice as well, set under “Breaks”: a pause, nothing at all, or a filling made up on the spot and marked as such.</p>
+        <p>Some thirty other pieces from the same find carry the same notation, none of them complete. Here each is run through a scholar’s h.6 rules, so that the fragments can be heard on the same terms. Restorations stand in brackets and are played as written.</p>
       </div>
-      <div class="transport fr-ctl">
-        <label for="frText">Text <select id="frText"><option value="L">Laroche 1955/1968</option><option value="D">Dumbrill 2005</option></select></label>
-        <label for="frRule">Rules <select id="frRule"></select></label>
-        <label for="frQual">ašḫuwe / turie <select id="frQual"><option value="octave">an octave up / down (cf. Dumbrill)</option><option value="west">West: “lower” moves the tune to string 1</option><option value="hagel">Hagel 2005: ašḫuwe raises f to f♯</option><option value="none">ignored</option></select></label>
-        <label for="frSingles">etamašeani, ḫapšema <select id="frSingles"><option value="false">words, not played</option><option value="true">single strings 4 and 5 (West)</option></select></label>
-        <label for="frGaps">Breaks <select id="frGaps"><option value="asis">a pause, as the rules have it</option><option value="join">passed over: played straight through</option><option value="improv">filled by improvisation</option></select></label>
-        <button class="btn small ghost" type="button" id="frTake" hidden>Another filling</button>
-        <span class="fr-as" id="frAs" role="group" aria-label="A piece as its author realised it"><span class="kicker">As realised by</span><button class="btn small ghost" type="button" data-as="hagel">Hagel 1998</button><button class="btn small ghost" type="button" data-as="dumbrill">Dumbrill 2005</button><button class="btn small ghost" type="button" data-as="west">West 1994</button></span>
-      </div>
-      <p class="muted fr-rule-note" id="frRuleNote"></p>
+      <section class="panel" aria-labelledby="frSetH">
+        <div class="panel-h"><b id="frSetH">How the pieces are read</b><small>For all of them at once: whose rules, which text, what happens where the clay is broken</small></div>
+        <div class="fr-as" id="frAs" role="group" aria-labelledby="frAsH"><span id="frAsH">As realised by</span><button class="preset" type="button" data-as="hagel"><b>Hagel</b><span>1998</span></button><button class="preset" type="button" data-as="dumbrill"><b>Dumbrill</b><span>2005</span></button><button class="preset" type="button" data-as="west"><b>West</b><span>1994</span></button></div>
+        <div class="hyp-grid">
+          <div class="field"><label for="frRule">Rules</label><select id="frRule"></select></div>
+          <div class="field"><label for="frText">Text</label><select id="frText"><option value="L">Laroche 1955/1968</option><option value="D">Dumbrill 2005</option></select></div>
+          <div class="field"><label for="frQual">ašḫuwe / turie</label><select id="frQual"><option value="octave">an octave up / down (cf. Dumbrill)</option><option value="west">West: “lower” moves the tune to string 1</option><option value="hagel">Hagel 2005: ašḫuwe raises f to f♯</option><option value="none">ignored</option></select></div>
+          <div class="field"><label for="frSingles">etamašeani, ḫapšema</label><select id="frSingles"><option value="false">words, not played</option><option value="true">single strings 4 and 5 (West)</option></select></div>
+          <div class="field"><label for="frGaps">Breaks</label><select id="frGaps"><option value="asis">a pause, as the rules have it</option><option value="join">passed over: played straight through</option><option value="improv">filled by improvisation</option></select></div>
+        </div>
+        <p class="fr-rule-note"><span id="frRuleNote"></span> <button class="btn small" type="button" id="frTake" hidden>Another filling</button></p>
+      </section>
       <div class="cards fr-sum" id="frSum" style="margin-top:12px"></div>
       <h3>Catalogue</h3>
       <div class="table-wrap"><table class="frtab" id="frTab"></table></div>
@@ -772,10 +803,11 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
         <h2>Sources and method</h2>
         <p>What the page computes, what it approximates, and where each piece comes from.</p>
       </div>
-      <div class="cards" style="margin-top:0">
+      <div class="cards one" style="margin-top:0">
         <div class="card"><h3>What is exact</h3><p>String pairs and their order follow CBS 10996. The seven tunings are generated from the UET VII 74 cycle in Pythagorean intonation (tone 9:8, limma 256:243; each adjustment moves one string by an apotome, 2187:2048). Interval names, cents and the clear/unclear status are computed, not looked up. Strings 8 and 9 follow 1 and 2 at the octave, as the double instructions “1 and 8”, “2 and 9” in the tuning text imply. The Hagel preset swaps in the just tuning of his MIDI files, the variant of Hagel 2005, Table 3 with c a pure fifth above f (pure <i>embūbum</i>); c pure to g (pure <i>kitmum</i>) or tempered between is under Fine tuning.</p></div>
-        <div class="card"><h3>What is entered, what is generated</h3><p>Six readings are played note for note from the published staff transcriptions: Wulstan 1971, Kilmer 1974 (Figs 7–8, including her re-ordering of the lines), Duchesne-Guillemin 1977 (p. 21, the same as Fig. 11 of 1984; entered from Goranson’s engraving of it), Vitale 1982 (Tableau XIV), Dumbrill 2005 (Plate 5), and Dumbrill 2014 onwards, the maqamised version as printed in Gibson 2026 (illus. 17), with its inflections in commas. The others are generated from the scholar’s rules (edition, string order, how a term sounds, what the numeral counts); Krispijn’s rests are not reproduced. The Hagel rules were checked against his MIDI files: they reproduce his h.6 stroke for stroke and, on Laroche’s text with five departures that his files show, all sixteen of his fragment files; his files stay on his site. For the other pieces Dumbrill 2005 prints eighteen plates of notation, which Appendix B plays as printed. Changing any setting switches a published reading to its rule-based approximation. Pitch frames are given where Gibson 2026 states them; otherwise they are the engine’s default and can be transposed.</p></div>
-        <div class="card"><h3>Readings of the signs</h3><p>Notation and lyrics are aligned after Casey Goranson’s comparison of Laroche, Kilmer, Duchesne-Guillemin, Dietrich &amp; Loretz, Thiel and Krispijn; the Kilmer and Duchesne-Guillemin columns were then checked against Kilmer 1974 (Fig. 4) and Duchesne-Guillemin 1984, and Dumbrill’s column is his own 2005 reconstruction. Gibson 2026 is entered as D&amp;L with his photographic queries: the 4s in ll. 8–10 may be 5s, l. 7 <i>irbute</i> is 1[+x], and the last numeral is damaged. Cuneiform is set in Noto Sans Cuneiform, a standard sign repertoire rather than the Ugarit ductus.</p></div>
+        <div class="card"><h3>What is entered, what is generated</h3><p>Six readings are played note for note from the published staff transcriptions: Wulstan 1971, Kilmer 1974 (Figs 7–8, including her re-ordering of the lines), Duchesne-Guillemin 1977 (p. 21, the same as Fig. 11 of 1984; entered from Goranson’s engraving and MIDI file of it and checked against the figure in the places named below), Vitale 1982 (Tableau XIV), Dumbrill 2005 (Plate 5), and Dumbrill 2014–2017, the maqamised score of 2017 (Fig. 20), with its inflections in commas. The others are generated from the scholar’s rules (edition, string order, how a term sounds, what the numeral counts); Krispijn’s rests are not reproduced. The Hagel rules were checked against his MIDI files: they reproduce his h.6 stroke for stroke and, on Laroche’s text with five departures that his files show, all sixteen of his fragment files, where the second string of a pair is struck twice as hard as the first; his files stay on his site. For the other pieces Dumbrill 2005 prints eighteen plates of notation, which Appendix B plays as printed, with a crotchet’s rest between the lines. Changing any setting switches a published reading to its rule-based approximation. Pitch frames are given where Gibson 2026 states them; otherwise they are the engine’s default and can be transposed.</p></div>
+        <div class="card"><h3>Where score and rules part</h3><p>Wulstan prints a single note under šaḫri 2 in l. 9. Duchesne-Guillemin writes three bracketed whole notes e′ where uštamari stands and the rules pause for three beats, three ornament notes for šaḫri 2 in l. 8, and two notes bracketed as “ou 5?” in the last kablite; her rhythm has triplets, sextuplets and a group of ten, the rules only crotchets and quavers. The key of Dumbrill’s score of 2017 does not explain the bare ♯ and ♭, which are played as 100 cents. His Plate 5 of 2005, played here, differs from his own Fig. 5 in ll. 7 and 10. Figure 3 of the same book sets ešgi low (C d e) and gives titarqabli, titimišarte and zirte a high and a low position; so the plates of the other pieces put ešgi, and four times titarqabli, an octave below the rules taken from his h.6. Hagel’s article of 2005 supplies the theory rather than a second version: its other just tunings are under Fine tuning, and ašḫuwe as f raised to f♯, which his files do not use, is an option in Appendix B.</p></div>
+        <div class="card"><h3>Readings of the signs</h3><p>Notation and lyrics are aligned after Casey Goranson’s comparison of Laroche, Kilmer, Duchesne-Guillemin, Dietrich &amp; Loretz, Thiel and Krispijn; the Kilmer and Duchesne-Guillemin columns were then checked against Kilmer 1974 (Fig. 4) and Duchesne-Guillemin 1984, and Dumbrill’s column is his own 2005 reconstruction. Gibson 2026 is entered as D&amp;L with his photographic queries: the 4s in ll. 8–10 may be 5s, l. 7 <i>irbute</i> is 1[+x], and the last numeral is damaged. Cuneiform is set in Noto Sans Cuneiform, a standard sign repertoire rather than the Ugarit ductus. In Laroche’s text of the other pieces a broken term is named only where the surviving signs allow a single reading.</p></div>
       </div>
       <h3>Bibliography</h3>
       <div class="biblio" id="biblio"></div>

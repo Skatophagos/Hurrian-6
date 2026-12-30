@@ -23,8 +23,7 @@ const RD = {
   Ki: [null, 'RA 68，图 4。在 D&L 后来读作 ša-aḫ-ri 1 i-šar-te 的地方，她读 ˹ša/ši?-ni?˺（“重复”）。'],
   DG: [null, 'Laroche 1968，加上她的改读 em-bu-be（替代 tup-pu-nu）、第 5 行补出的 [ešgi]（= isqum，弦 1·3）、第 6 行补出的 [šaššate]，以及第 7 行两个残缺数字补作 [1]（见她 1984 年小册子图 9）。'],
   Du: ['Dumbrill 1998/2005（图版 5）', '他本人演绎所用的数字（1998 年著作 2005 年版的图版 5）。他的图 5 在第 7 行印作 šaššate 2 … titimišarte 2，第 10 行以 kitme 4 qablite 4 结束；图版则奏 šaššate 1 … titimišarte 4，并止于 kitme 2。uštamari 为一条下行音阶。'],
-  Du14: ['Dumbrill 2014（ARAM 26）', 'ARAM 26（2014），“Author’s interpretation of H6”：每行 36 个八分音符。第 5 行以 titimišarte 3 结束，uštamari 只标出引子结束；第 10 行只有五个术语。'],
-  Du17: ['Dumbrill 2014 年起，maqamised 版（Gibson 2026，图 17）', 'Gibson 2026 图 17 谱表上方印的术语和数字。与 ARAM 26（2014）的谱相比：第 5 行只以 uštamari 结束，奏 a b c，末音有延长号；第 7 行为 šaššate 2 irbute 3 … titimišarte 2；第 10 行为 kitme 2、qablite 3、kitme 1、qablite 4、kitme 4。第 7、10 行有几个长音与上方的数字不符（šaššate 2 奏三拍，titimišarte 2 奏四拍，kitme 4 奏两拍），这里照谱面演奏。'],
+  Du17: ['Dumbrill 2014–2017，maqamised 版', '2017 年 maqamised 版乐谱（图 20）谱表上方印的术语和数字；同文的表（图 17）第 5 行还有 titimišarte 10，第 10 行末还有一个存疑的 qablite 4。2014 年的谱（ARAM 26，333）不带音高变化，每行 36 个八分音符，有三行不同：第 5 行以 titimišarte 3 uštamari 结束，这里只有 uštamari，奏 a b c，末音有延长号；第 7 行为 šaššate 1 irbute 2 … titimišarte 4，这里为 šaššate 2 irbute 3 … titimišarte 2；第 10 行为 kitme 2 qablite 1 kitme 2 qablite 2 kitme 1，这里为 kitme 2 qablite 3 kitme 1 qablite 4 kitme 4。第 7、10 行有几个长音与上方的数字不符（šaššate 2 奏三拍，titimišarte 2 奏四拍，kitme 4 奏两拍），这里照谱面演奏。'],
   T: [null, '从 D&L；把 uštamari 分作 uš-ta-ma a-ri。'],
   Kr: [null, '从 D&L，采用胡里语的 -e/-le 词尾。'],
   Gi: [null, 'D&L，并据照片复核：第 8–10 行的 4 或为 5；第 7 行 irbute 为 1[+x]；最后一个数字受损。']
@@ -51,7 +50,7 @@ window.intervalOf = function (cfg, k, a, b) { const r = _iv(cfg, k, a, b); if (I
 set(PUB.wulstan, 'src', 'Wulstan 1971 的 h.6 转谱（八分音符；Laroche 文本）');
 set(PUB.vitale, 'src', 'Vitale 1982，表 XIV（第 5、10 行为 2/4 拍，其余为 3/4 拍）');
 set(PUB.dumbrill, 'src', 'Dumbrill 2005，图版 5（其 1998 年著作的第二版）');
-set(PUB.dumbrill14, 'src', 'Dumbrill 2014 年起，“Oriental-style interpretation and maqamized modification”，见 Gibson 2026，图 17');
+set(PUB.dumbrill14, 'src', 'Dumbrill 2017（Gibson 2026 图 17 转载）图 20');
 set(PUB.kilmer, 'src', 'Kilmer 1974，图 7–8（二音和弦，一个音节一个）');
 if (typeof DUM05 !== 'undefined') { set(DUM05['h.4'], 'rem', '第 3 行的五拍印作一个全音符连一个四分音符。'); set(DUM05['h.8'], 'rem', '第 18 行的长音印作一个全音符，旁注“– 10”。'); set(DUM05['h.20'], 'rem', '这张图版的图题印作“transliteration of H20”。'); set(DUM05['h.23'], 'rem', '第 3、4 两行印成一行，标作“3 + 4”；这里把音记在第 3 行下。'); }
 set(PUB.dg, 'src', 'Duchesne-Guillemin 1977，第 21 页（即 1984 年小册子图 11），据 C. Goranson 的重排谱录入');
@@ -61,22 +60,22 @@ for (const sg of PUB.kilmer.order) sg.lab = sg.lab.replace(/^lyr\. (\d)/, '歌�
 
 /* 各学者预设的说明 */
 const BL = {
-  wulstan: '第一份五线谱转写，用八分音符，依据 Laroche 的文本。主音对从五度的低音向上走完这个五度，次音对从三度的高音向下走完这个三度，必要时折到弦 8–9；数字表示取几个音，不够时越过这一对弦继续走（titimišarte 4 = g′ f′ e′ d′）。数字 10 他打了问号。他在第 6 行补出 [šaššate]，并给 tup-pu-nu 一个音（e″）。他的原谱第 9 行把 šaḫri 标作“2”，下面却只有一个音。',
-  kilmer: '二音和弦，一个音节配一个，音阶从弦 1 向上，数字表示重复次数。各行不按泥板顺序演唱：第 5 行是叠句，承载那三处重复出现的七个音节（其中 titimišarte 10 拆作 5 + 5，是给 “wewa ḫanuku” 的尾句）；第 6–8 行唱歌词第 1、4 行，第 9–10 行唱歌词第 2、3 行（图 7–8）。',
-  dg: '从第一根弦走到第二根弦；数字表示在走句末尾来回加几个装饰音（kablite 3：g′ f′ e′ d′ + e′ d′ e′），所以 titimišarte 后的 10 成了一串颤音。她在第 5 行补出 [ešgi]，第 6 行补出 [šaššate]，第 7 行两处补作 [1]（图 9）。这里照她本人的转谱演奏（1977，第 21 页；1984 年小册子重印为图 11），据 Casey Goranson 重排的清晰谱和 MIDI 文件录入，并在下面提到的几处对过原图。原谱的节奏有三连音、六连音和一组十连音。旁边按规则推出的版本较简（走句用四分音符，装饰音用八分音符），与原图有三处不同：uštamari 处她在方括号里写了三个全音符 e′，规则是停三拍；第 8 行的 šaḫri 2 有三个装饰音；最后一个 kablite 连同她用方括号标作“ou 5?”的两个音一起奏出。',
-  vitale: '第一个用降序音阶的读法，依据 D&L 文本（他读 IŠARTU 10）。每个数字表示走句铺开的小节数：器乐的第 5 行（直到 išartu 10 中途人声进入）和第 10 行用 2/4 拍，其余每小节三个音节，用 3/4 拍。按他的表 XIV 播放。',
+  wulstan: '第一份五线谱转写。主音对向上走完五度，次音对向下走完三度；数字表示取几个音，不够就越过这一对弦继续走（titimišarte 4 = g′ f′ e′ d′）。数字 10 他打了问号。',
+  kilmer: '一个音节配一个和弦。各行不按泥板顺序演唱：第 5 行是叠句，承载反复出现的七个音节（titimišarte 10 拆作 5 + 5，唱 “wewa ḫanuku”）；第 6–8 行唱歌词第 1、4 行，第 9–10 行唱第 2、3 行。',
+  dg: '数字表示在走句末尾来回加几个装饰音（kablite 3：g′ f′ e′ d′ + e′ d′ e′），所以 titimišarte 后的 10 成了一串颤音。她在第 5 行补出 [ešgi]，第 6 行补出 [šaššate]，第 7 行两处补作 [1]。',
+  vitale: '第一个用降序音阶的读法。每个数字表示走句铺开几小节：器乐的第 5、10 行用 2/4 拍，每小节配三个音节的地方用 3/4 拍。人声在 išartu 10 中途进入。',
   cerny: '二音和弦重复，依据 D&L 文本；涉及弦 1 或 2 的四、五度在弦 8 或 9 上加八度重叠。',
-  west: '降序音阶；数字表示每对弦中第二根弦的重复次数，旋律由第二根弦承载（相邻两个第二弦有 70% 是级进）。弦 1、2 与 8、9 同时发声，低音作为人声旋律。不给节奏：“there is no point in trying to make a performing version”（没有必要去做演奏版本）。',
-  dumbrill: '降序的“九声” e″–d′。主音对是从第一根弦起下行的五音走句（qablite = a′ g′ f′ e′ d′；kitme 会降到琴弦以下的 c′），次音对是上行的三音走句；走句音为八分音符，数字每一单位把最后一个音延长两个八分音符。uštamari 是从 d″ 起的下行音阶。按 2005 年版（该书 1998 年初版）的图版 5 播放，图版在第 7、10 行与他自己的图 5 不一致。',
+  west: '旋律由每对弦的第二根弦承载（相邻两个第二弦有 70% 是级进）。弦 1、2 与 8、9 同时发声，低音作为人声旋律。不给节奏：“there is no point in trying to make a performing version”（没有必要去做演奏版本）。',
+  dumbrill: '主音对是下行的五音走句（qablite = a′ g′ f′ e′ d′；kitme 会降到琴弦以下的 c′），次音对是上行的三音走句，都用八分音符；数字每一单位把最后一个音延长两个八分音符。uštamari 是从 d″ 起的下行音阶。',
   monzo: '未正式发表的网络读法。低音谱号上的二音和弦（kablite = A + d），每个按数字延长若干个四分音符。',
-  krispijn: '降序音阶上的二音和弦重复，uštamari 取 Kümmel 的解释“不唱”。他倾向于认为人声唱的是每个和弦的上方音（Hagel 2005，注 14）。Gibson 说他的音高框架是降序的 A 多利亚；可自行移调。',
-  hagel: 'Hagel 自己的演绎：他网站 Music of the Ancient Near East（奥地利科学院）上的 MIDI 文件，每个文件都标有“Copyright Stefan Hagel 1998”，所在网页标注 2006 年。他说这些“by no means intended to represent a reconstruction”（绝非意在代表一种重构），但“can, perhaps, give an idea of the ‘harmonic’ progression”（或许能让人对“和声”进行有点概念）。h.6 他用 D&L 的文本：降序音阶，每对弦作为二音和弦同时发声，弦 1、2 总在低八度由弦 8、9 重叠，数字是时值。读作 10 的那个符号延长七个单位（h.8 上也是如此），uštamari 不发声，最后一个 qablite 延长六个单位。引擎生成的版本与他的 h.6 文件逐个二音和弦完全一致；残片他依据 Laroche 的文本（见附录 B）。2005 年的文章提供的是理论，而不是第二个版本：建立在两个纯律三和弦上的纯律调弦，他的文件用的是其中 c 与 f 成纯五度的那一种（其余几种见“细调”）；数字是重复还是时值，10 是吟诵音还是延长记号，并认为数字的分布不利于时值说；以及 ašḫuwe 表示把 f 升为 f♯，而他的文件并没有这样处理（附录 B 中可选）。',
-  dumbrill14: 'maqamised（maqām 化）的版本：Dumbrill 2011 年把自己的读法奏给 maqām 乐手听，后来把他们的音高变化以 22.64 音分的音差（comma）写进谱里；本页作者在 2014 年的印本里见过这一版；Gibson 说发表于 2017 年，图注则作 2005–2024。这里照 Gibson 2026 图 17 逐音录入。同一根弦在各行里弯得不一样（f 有时是本位，有时升 1 个音差、一个半音或 5 个音差），所以没有哪一种调弦能单独奏出这一版。谱上的凡例没有解释不带数字的 ♯ 和 ♭，这里按 100 音分处理。',
-  koitabashi: '不是演奏版本：Koitabashi 没有给出演奏版本（1996：19–20；1998：378–79）。依照希伯来圣经的诵读重音符号（teʿamim）类推，每个术语指一个旋律型，从它的第一根弦开始，到第二根弦结束；数字表示这个旋律型重复几次；他还提出，或许每个词配一个旋律型。起音与终音之间是什么，他没有说，所以本页用级进把旋律型填满（qablite 5–2 = g′ f′ e′ d′）。用升序音阶，因为他依从 Kilmer、Crocker 与 Brown，把 nīd qabli 当作吕底亚；时值是本页设定的。',
+  krispijn: 'uštamari 取 Kümmel 的解释“不唱”。他倾向于认为人声唱的是每个和弦的上方音（Hagel 2005，注 14）。Gibson 说他的音高框架是降序的 A 多利亚；可自行移调。',
+  hagel: '他自己 1998 年的 MIDI 文件（Music of the Ancient Near East，奥地利科学院），他说明“by no means intended to represent a reconstruction”（绝非意在代表一种重构）。弦 1、2 总在低八度由弦 8、9 重叠。数字是时值：10 延长七个单位，最后一个 qablite 延长六个。',
+  dumbrill14: '他 2014 年的谱（ARAM 26，333）本是不带音高变化的自然音阶，这一版加上了大马士革 maqām 乐手给出的音准，由他与 Rosy Azar Beyhom、Amine Beyhom 以 22.64 音分的音差（comma）记下。同一根弦在各行里弯得不一样，所以没有哪一种调弦能单独奏出这一版。',
+  koitabashi: '不是演奏版本，Koitabashi 没有给出（1996：19–20；1998：378–79）。每个术语像希伯来圣经的诵读符号（teʿamim）那样，指一个从第一根弦到第二根弦的旋律型，数字表示重复几次。中间的音和全部时值是本页补的。',
   gibson: '只给弦号谱：弦号以 ± 相连，同时或先后弹；数字不作解释。播放时每对弦试听三种方式（a、b、a + b）。'
 };
 for (const k in BL) if (PRESETS[k]) PRESETS[k].blurb = BL[k];
-PRESETS.dumbrill14.year = '2014 年起，maqamised';
+PRESETS.dumbrill14.year = '2014–2017，maqamised';
 
 /* 附录 A：词义 */
 const GL = {

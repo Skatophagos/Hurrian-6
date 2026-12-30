@@ -1,6 +1,6 @@
 #!/bin/bash
 cd "$(dirname "$0")"
-{ cat page.html; echo '<script>'; cat engine.js; echo '</script>'; echo '<script>'; cat ../h6/appx.js; echo '</script>'; echo '<script>'; cat ../h6/lar.js; echo '</script>'; echo '<script>'; cat ../h6/strings.js; echo '</script>'; echo '<script>'; cat ../h6/zh_data.js; echo '</script>'; echo '<script>'; cat ui.js; echo '</script>'; } > ../hurrian-h6-zh.html
+{ cat page.html; echo '<script>'; cat engine.js; echo '</script>'; echo '<script>'; cat ../h6/appx.js; echo '</script>'; echo '<script>'; cat ../h6/lar.js; echo '</script>'; echo '<script>'; cat ../h6/strings.js; echo '</script>'; echo '<script>'; cat ../h6/perform.js; echo '</script>'; echo '<script>'; cat ../h6/zh_data.js; echo '</script>'; echo '<script>'; cat ui.js; echo '</script>'; } > ../hurrian-h6-zh.html
 python3 - <<'PY'
 s=open('../hurrian-h6-zh.html',encoding='utf-8').read()
 i=s.index('</style>')+len('</style>')

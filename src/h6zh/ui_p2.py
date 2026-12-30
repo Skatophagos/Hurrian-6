@@ -25,4 +25,12 @@ P = [
 ("${gk ? 'Greek species: ' + gk : ''}", "${gk ? '希腊八度种：' + gk : ''}"),
 ("'After CBS 1766: the seven strings in their own order round a double circle, the primary pairs as a seven-pointed star drawn in one line (2·6·3·7·4·1·5·2). Gold: the pair the tuning is named after; dashed: the unclear pair. The outer heptagon joins neighbouring strings, marked T or S in this tuning: the unclear pair is the star side lying between the two semitones (Friberg 2011). Click a line to hear it, a string to pluck it.'",
  "'依 CBS 1766：七根弦按自身顺序排在双圆上，主音对画成一笔连成的七角星（2·6·3·7·4·1·5·2）。金色：调律得名的那一对；虚线：不清楚的那一对。外圈七边形连接相邻的弦，按当前调律标作 T（全音）或 S（半音）：不清楚的那一对，就是夹在两个半音之间的那条星边（Friberg 2011）。点一条线试听，点一根弦拨弦。'"),
+("SND.human ? SND.human + ' %' : 'none'",
+ "SND.human ? SND.human + ' %' : '关'"),
+('h.6, the hymn to Nikkal (whole)',
+ 'h.6，尼卡尔颂歌（完整）'),
+('${id}, a fragment (${fragTerms(FRAG[fiOf(id)])} terms)',
+ '${id}，残片（${fragTerms(FRAG[fiOf(id)])} 个术语）'),
+("OWN = 'Your settings'",
+ "OWN = '你的设置'"),
 ]

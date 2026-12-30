@@ -93,6 +93,8 @@ P = [
  'title="Laroche bietet dieses Stück nur in Handkopie">Dumbrills Text</span>'),
 ('<span class="chip carn">notes bent by commas, as printed</span>',
  '<span class="chip carn">Töne um Kommata gebeugt, wie gedruckt</span>'),
+("const OCT_TXT = { '-3': 'three octaves lower', '-2': 'two octaves lower', '-1': 'an octave lower', 0: 'as written', 1: 'an octave higher', 2: 'two octaves higher', 3: 'three octaves higher' }, OCT_AUTO = 'automatic (usual range)', OCT_IS = ', sounding ', OCT_NO = { low: ' (too low here)', high: ' (too high here)' };",
+ "const OCT_TXT = { '-3': 'drei Oktaven tiefer', '-2': 'zwei Oktaven tiefer', '-1': 'eine Oktave tiefer', 0: 'wie notiert', 1: 'eine Oktave höher', 2: 'zwei Oktaven höher', 3: 'drei Oktaven höher' }, OCT_AUTO = 'Automatik (übliche Lage)', OCT_IS = ', klingt ', OCT_NO = { low: ' (hier zu tief)', high: ' (hier zu hoch)' };"),
 ('<span class="chip">printed inflections left out</span>',
  '<span class="chip">gedruckte Tonbeugungen weggelassen</span>'),
 ('<span class="chip carn">strings microtuned</span>',

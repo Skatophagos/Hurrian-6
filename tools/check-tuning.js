@@ -17,7 +17,7 @@ for (const p of E.PRESET_ORDER) {
     now.forEach((x, k) => { const want = own[x.i] != null ? own[x.i] : printed[k].c; if (!near(x.c, want)) wrong.push(`${p} ${micro}: note ${k + 1}, string ${x.i + 1} sounds ${x.c.toFixed(1)} cents off instead of ${want.toFixed(1)}`); });
   }
 }
-/* what the sliders show for the maqamised score, line by line: Gibson 2026, illus. 17 */
+/* what the sliders show for the maqamised score, line by line: Dumbrill 2017, Fig. 20 */
 const R = E.realize(cfgOf('dumbrill14')), l5 = E.tuningNow(R, 0).map(Math.round).join(), l9 = E.tuningNow(R, 4).map(Math.round).join();
 if (l5 !== '-68,0,0,-68,0,0,100') wrong.push('l. 5 shows ' + l5); if (l9 !== '0,0,0,0,0,113,23') wrong.push('l. 9 shows ' + l9);
 console.log(wrong.length ? wrong.slice(0, 20).join('\n') + `\n${wrong.length} wrong` : `${n} readings, five tunings each: a string sounds as it was set, or as printed, never both`); process.exit(wrong.length ? 1 : 0);

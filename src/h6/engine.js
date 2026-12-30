@@ -196,15 +196,7 @@ const READINGS = {
     [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
     [[K, 2, 'kitme'], [Q, 3, 'qablite'], [K, 1, 'kitme'], [Q, 4, 'qablite'], [K, 2, 'kitme']]
   ] },
-  Du14: { name: 'Dumbrill 2014 (ARAM 26)', short: 'Dumbrill 2014', year: 2014, note: 'ARAM 26 (2014), “Author’s interpretation of H6”: every line 36 quavers. Line 5 ends titimišarte 3, uštamari only marks the end of the introduction; l. 10 has five terms.', lines: [
-    [[Q, 3, 'qablite'], [R, 1, 'irbute'], [Q, 3, 'kablite'], [SH, 1, 'šaḫri'], [TI, 3, 'titimišarte'], ['@', null, 'uštamari']],
-    [[TI, 2, 'titimišarte'], [Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [SS, 2, 'šaššate']],
-    [[E, 1, 'umbube'], [SS, 1, 'šaššate'], [R, 2, 'irbute'], [N, 1, 'nadqabli'], [TQ, 1, 'titar qabli'], [TI, 4, 'titimišarte']],
-    [[Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 4, 'šaššate'], [R, 1, 'irbute'], [N, 1, 'nadqabli'], [SH, 2, 'šaḫri']],
-    [[SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [SH, 1, 'šaḫri'], [SS, 2, 'šaššate'], [R, 4, 'irbute']],
-    [[K, 2, 'kitme'], [Q, 1, 'qablite'], [K, 2, 'kitme'], [Q, 2, 'qablite'], [K, 1, 'kitme']]
-  ] },
-  Du17: { name: 'Dumbrill 2014 onwards, maqamised (Gibson 2026, illus. 17)', short: 'Dumbrill maqamised', year: 2017, note: 'The terms and numerals printed over the staves in Gibson 2026, illus. 17. Against the score in ARAM 26 (2014): l. 5 ends with uštamari alone, played a b c with a pause; l. 7 has šaššate 2 irbute 3 … titimišarte 2; l. 10 reads kitme 2, qablite 3, kitme 1, qablite 4, kitme 4. In ll. 7 and 10 some held notes do not have the length of the numeral above them (šaššate 2 lasts three beats, titimišarte 2 four, kitme 4 two); they are played as the staff has them.', lines: [
+  Du17: { name: 'Dumbrill 2014–2017, maqamised', short: 'Dumbrill maqamised', year: 2017, note: 'The terms and numerals printed over the staves of the maqamised score of 2017 (Fig. 20); his table there (Fig. 17) also has titimišarte 10 in l. 5 and a queried qablite 4 at the end of l. 10. The plain score of 2014 (ARAM 26, 333), every line of which has 36 quavers, differs in three lines: l. 5 ends titimišarte 3 uštamari, here uštamari alone, played a b c with a pause; l. 7 has šaššate 1 irbute 2 … titimišarte 4, here šaššate 2 irbute 3 … titimišarte 2; l. 10 reads kitme 2 qablite 1 kitme 2 qablite 2 kitme 1, here kitme 2 qablite 3 kitme 1 qablite 4 kitme 4. In ll. 7 and 10 some held notes do not have the length of the numeral above them (šaššate 2 lasts three beats, titimišarte 2 four, kitme 4 two); they are played as the staff has them.', lines: [
     [[Q, 3, 'qablite'], [R, 1, 'irbute'], [Q, 3, 'qablite'], [SH, 1, 'šaḫri'], ['@', null, 'uštamari']],
     [[TI, 2, 'titimišarte'], [Z, 1, 'zirte'], [SH, 2, 'šaḫri'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [SS, 2, 'šaššate']],
     [[E, 1, 'umbube'], [SS, 2, 'šaššate'], [R, 3, 'irbute'], [N, 1, 'natqabli'], [TQ, 1, 'titarqabli'], [TI, 2, 'titimisarte']],
@@ -222,7 +214,7 @@ const READINGS = {
   Gi: { name: 'Gibson 2026', short: 'Gibson', year: 2026, note: 'D&L, rechecked on photographs: 4 may be 5 in ll. 8–10; l. 7 irbute 1[+x]; the last numeral is damaged.', lines: DL_LINES }
 };
 READINGS.Wu = { name: 'Wulstan 1971 (on Laroche)', short: 'Wulstan', year: 1971, note: 'Laroche 1968 as Wulstan transcribes it: he supplies [šaššate] for “X-X-te” in l. 6 and gives a note to tup-pu-nu in l. 7. The unread term in l. 5 gets no note.', lines: variant(READINGS.L.lines, { '1.3': [SS, 2, '[ša-aš-ša-te]'] }) };
-{ const order = ['DL', 'L', 'Wu', 'Ki', 'DG', 'Du', 'Du14', 'Du17', 'T', 'Kr', 'Gi']; const copy = Object.assign({}, READINGS); for (const k of Object.keys(READINGS)) delete READINGS[k]; for (const k of order) READINGS[k] = copy[k]; }
+{ const order = ['DL', 'L', 'Wu', 'Ki', 'DG', 'Du', 'Du17', 'T', 'Kr', 'Gi']; const copy = Object.assign({}, READINGS); for (const k of Object.keys(READINGS)) delete READINGS[k]; for (const k of order) READINGS[k] = copy[k]; }
 const LINE_NUMS = [5, 6, 7, 8, 9, 10];
 
 function parseNum(raw) { // → {v, d, alt}
@@ -244,29 +236,29 @@ function resolveNum(slot, cfg) {
 /* ---------- scholar presets ---------- */
 const PRESETS = {
   wulstan:  { name: 'Wulstan', year: '1971', cfg: { reading: 'Wu', dir: 'asc', frame: 'C4', mode: 'run', path: 'wulstan', num: 'select', use89: true, tenRest: true, unit: 0.5, pub: 'wulstan' },
-              blurb: 'First staff transcription, in quavers, on Laroche’s text. A primary pair rises through its fifth from the lower note, a secondary falls through its third from the upper note, folding onto strings 8–9; the numeral says how many notes to take, running on past the pair if needed (titimišarte 4 = g′ f′ e′ d′). The 10 is left as a query. He restores [šaššate] in l. 6 and gives tup-pu-nu a note (e″). His print labels l. 9 šaḫri “2” over a single note.' },
+              blurb: 'The first staff transcription. A primary pair rises through its fifth, a secondary falls through its third; the numeral says how many notes to take, running on past the pair if needed (titimišarte 4 = g′ f′ e′ d′). The 10 is left as a query.' },
   kilmer:   { name: 'Kilmer', year: '1974', cfg: { reading: 'Ki', dir: 'asc', frame: 'C4', mode: 'dyad', num: 'repeat', use89: false, unit: 1, pub: 'kilmer' },
-              blurb: 'Dyads, one per syllable, on a scale rising from string 1, the numeral counting repetitions. The lines are not sung in tablet order: l. 5 is a refrain carrying the seven repeated syllables (its titimišarte 10 is a closing phrase of 5 + 5 for “wewa ḫanuku”), ll. 6–8 carry lyric lines 1 and 4, ll. 9–10 carry lines 2 and 3 (Figs 7–8).' },
+              blurb: 'One dyad per syllable. The lines are not sung in tablet order: l. 5 is a refrain for the seven repeated syllables (titimišarte 10 as 5 + 5, for “wewa ḫanuku”), ll. 6–8 carry lyric lines 1 and 4, ll. 9–10 lines 2 and 3.' },
   dg:       { name: 'Duchesne-Guillemin', year: '1975–84', cfg: { reading: 'DG', dir: 'asc', frame: 'C4', mode: 'run', path: 'direct', num: 'embellish', use89: false, unit: 1, embDur: 0.5, ustRest: 3, pub: 'dg' },
-              blurb: 'Runs from the first string to the second; the numeral adds that many ornament notes rocking on the end of the run (kablite 3: g′ f′ e′ d′ + e′ d′ e′), so the 10 after titimišarte becomes a trill. She restores [ešgi] in l. 5, [šaššate] in l. 6 and [1] twice in l. 7 (Fig. 9). Played from her own transcription (1977, p. 21, reprinted as Fig. 11 of the 1984 booklet), entered from Casey Goranson’s clean engraving and MIDI file of it and checked against the figure in the places named here. Its rhythm has triplets, sextuplets and a group of ten. The rule-based version beside it is plainer (run notes as crotchets, ornaments as quavers) and differs from the figure in three places: where uštamari stands she writes three whole notes e′ in brackets, and the rules pause for three beats; šaḫri 2 in l. 8 has three ornament notes; the last kablite is played with the two notes she brackets as “ou 5?”.' },
+              blurb: 'The numeral adds that many ornament notes, rocking on the end of the run (kablite 3: g′ f′ e′ d′ + e′ d′ e′), so that the 10 after titimišarte becomes a trill. She restores [ešgi] in l. 5, [šaššate] in l. 6 and [1] twice in l. 7.' },
   vitale:   { name: 'Vitale', year: '1982', cfg: { reading: 'DL', dir: 'desc', frame: 'E5', mode: 'run', path: 'direct', num: 'bars', vitale: true, use89: false, unit: 1, pub: 'vitale' },
-              blurb: 'First descending scale, on the D&L text (he reads IŠARTU 10). Each numeral counts bars over which the run is spread, in 2/4 for the instrumental l. 5 (until half-way through išartu 10, where the voice enters) and l. 10, in 3/4 where three syllables go to a bar. Played from his Tableau XIV.' },
+              blurb: 'The first descending scale. Each numeral counts the bars over which the run is spread: in 2/4 in the instrumental ll. 5 and 10, in 3/4 where three syllables go to a bar. The voice enters half-way through išartu 10.' },
   cerny:    { name: 'Černý', year: '1987/2004', cfg: { reading: 'DL', dir: 'asc', frame: 'C4', mode: 'dyad', num: 'repeat', double: true, use89: true, unit: 1 },
               blurb: 'Dyads repeated, on the D&L text; fourths and fifths that touch strings 1 or 2 are doubled at the octave on 8 or 9.' },
   west:     { name: 'West', year: '1994', cfg: { reading: 'DL', dir: 'desc', frame: 'E5', mode: 'second', num: 'repeat', use89: true, unit: 1 },
-              blurb: 'Descending scale; the numeral counts repetitions of the second string of each pair, which carries the melody (70% of successive second strings move by step). Strings 1 and 2 sound with 8 and 9, the low notes taken as the vocal line. No rhythm: “there is no point in trying to make a performing version”.' },
+              blurb: 'The second string of each pair carries the melody (70% of successive second strings move by step). Strings 1 and 2 sound with 8 and 9, the low notes taken as the vocal line. No rhythm: “there is no point in trying to make a performing version”.' },
   koitabashi: { name: 'Koitabashi', year: '1996/1998', cfg: { reading: 'DL', dir: 'asc', frame: 'C4', mode: 'run', path: 'direct', num: 'repeat', use89: false, unit: 0.5 },
-              blurb: 'Not a rendition: Koitabashi gives none (1996: 19–20; 1998: 378–79). After the Hebrew accents (teʿamim), each term names a melodic formula that starts on its first string and ends on its second, and the numeral counts how often the formula is repeated; he adds that one formula may go to each word. He does not say what lies between the first and last notes, so the page fills the formula by step (qablite 5–2 = g′ f′ e′ d′). Ascending scale, since he follows Kilmer, Crocker and Brown in taking nīd qabli for Lydian; the durations are the page’s.' },
+              blurb: 'Not a rendition: Koitabashi gives none (1996: 19–20; 1998: 378–79). Each term names a melodic formula from its first string to its second, as the Hebrew accents (teʿamim) do, and the numeral counts its repetitions. The notes between and all durations are the page’s.' },
   dumbrill: { name: 'Dumbrill', year: '1998/2005', cfg: { reading: 'Du', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill' },
-              blurb: 'Descending “enneatonic” e″–d′. Primaries are falling five-note runs from the first string (qablite = a′ g′ f′ e′ d′; kitme reaches a c′ below the lyre), secondaries rising three-note runs; run notes are quavers, and the numeral holds the last note for two quavers per unit. uštamari is a falling scale from d″. Played from Plate 5 of the 2005 edition (the book first appeared in 1998), which differs from his own Fig. 5 in ll. 7 and 10.' },
-  dumbrill14: { name: 'Dumbrill', year: '2014 onwards, maqamised', cfg: { reading: 'Du17', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill14' },
-              blurb: 'The maqamised version: after playing his reading to maqām musicians in 2011, Dumbrill wrote their inflections into the score, in commas of 22.64 cents. The author of this page has seen it in a printed volume of 2014; Gibson dates its publication to 2017 and the work on it to 2005–2024. Entered note for note from Gibson 2026, illus. 17. The same string is bent differently from line to line (f stands plain, 1 comma, a semitone or 5 commas sharp), so no single tuning of the lyre gives this version. Its key does not explain the bare ♯ and ♭; they are played as 100 cents.' },
+              blurb: 'Primaries are falling runs of five notes (qablite = a′ g′ f′ e′ d′; kitme reaches a c′ below the lyre), secondaries rising runs of three, in quavers; the numeral holds the last note for two quavers per unit. uštamari is a falling scale from d″.' },
+  dumbrill14: { name: 'Dumbrill', year: '2014–2017, maqamised', cfg: { reading: 'Du17', dir: 'desc', frame: 'E5', mode: 'run', path: 'dumbrill', num: 'hold', use89: true, unit: 0.5, pub: 'dumbrill14' },
+              blurb: 'His plain score of 2014 (ARAM 26, 333) with the intonation that maqām musicians in Damascus gave it, written down with Rosy Azar Beyhom and Amine Beyhom in commas of 22.64 cents. The same string is bent differently from line to line, so no single tuning gives this version.' },
   monzo:    { name: 'Monzo', year: '2000', cfg: { reading: 'DL', dir: 'asc', frame: 'G2', mode: 'dyad', num: 'hold', use89: false, unit: 1 },
               blurb: 'Unpublished web reading. Dyads in bass clef (kablite = A + d), each held for the numeral’s number of crotchets.' },
   krispijn: { name: 'Krispijn', year: '2002', cfg: { reading: 'Kr', dir: 'desc', frame: 'E5', mode: 'dyad', num: 'repeat', use89: false, unit: 1 },
-              blurb: 'Dyads repeated on a descending scale, with Kümmel’s uštamari = “not sung”. He tentatively takes the sung note to be the upper note of each dyad (Hagel 2005, n. 14). Gibson describes his frame as a descending A-Dorian; transpose to taste.' },
+              blurb: 'With Kümmel’s uštamari = “not sung”. He tentatively takes the upper note of each dyad to be the sung one (Hagel 2005, n. 14). Gibson describes his frame as a descending A-Dorian; transpose to taste.' },
   hagel:    { name: 'Hagel', year: '1998/2006', cfg: { reading: 'DL', dir: 'desc', frame: 'E5', mode: 'dyad', num: 'hold', use89: true, double: 'all', temper: 'hagelE', tenAs: 7, finalHold: 6, qual: 'none', skipUnread: true, lineGap: 8, unit: 0.5 },
-              blurb: 'Hagel’s own realisation: the MIDI files on his site Music of the Ancient Near East (ÖAW), each marked “Copyright Stefan Hagel 1998” on a page dated 2006, which he says are “by no means intended to represent a reconstruction” but “can, perhaps, give an idea of the ‘harmonic’ progression”. For h.6 he uses the D&L text: each pair sounds as a dyad on a descending scale, strings 1 and 2 always doubled an octave below by 8 and 9, the numeral a duration. The sign read 10 is held for seven units (also on h.8), uštamari is silent, and the last qablite is held for six. The engine’s version matches his h.6 file dyad for dyad; for the fragments he follows Laroche’s text (Appendix B). The 2005 article supplies the theory rather than a second version: a just tuning on two pure triads, of which the files use the variant with c a pure fifth above f (the others are under Fine tuning); repetition or duration for the numerals, with 10 a reciting note or a fermata, the distribution counting against duration; and ašḫuwe as f raised to f♯, which the files do not use (an option in Appendix B).' },
+              blurb: 'His own MIDI files of 1998 (Music of the Ancient Near East, ÖAW), “by no means intended to represent a reconstruction”. Strings 1 and 2 are always doubled an octave below by 8 and 9. The numeral is a duration: the 10 is held for seven units, the last qablite for six.' },
   gibson:   { name: 'Gibson', year: '2026', cfg: { reading: 'Gi', dir: 'desc', frame: 'E5', mode: 'tab', num: 'none', use89: false, unit: 1 },
               blurb: 'Tablature only: string numbers joined by ±, together or in turn; numerals left uninterpreted. Playback auditions each pair three ways (a, b, a + b).' }
 };
@@ -412,7 +404,7 @@ const PUB = {
     ['e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'f4:.5 g4:.5 a4:1', 'e4:.5 f4:.5 g4:2', 'd4:.5 e4:.5 f4:4'],
     ['g4:.5 f4:.5 e4:.5 d4:.5 c4:2', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:3', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:1', 'a4:.5 g4:.5 f4:.5 e4:.5 d4:4', 'g4:.5 f4:.5 e4:.5 d4:.5 c4:2']
   ] },
-  dumbrill14: { src: 'Dumbrill 2014 onwards, “Oriental-style interpretation and maqamized modification”, in Gibson 2026, illus. 17', lines: [
+  dumbrill14: { src: 'Dumbrill 2017, Fig. 20 (also in Gibson 2026, illus. 17)', lines: [
     ['a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'd4:.5 e4b3:.5 f4#:1', 'a4:.5 g4:.5 f4#:.5 e4b3:.5 d4:3', 'f4#:.5 g4:.5 a4:1', 'a4:.5 b4b3:.5 c5:4'],
     ['a4:.5 b4:.5 c5:2', 'g4:.5 a4:.5 b4b1:1', 'f4#:.5 g4:.5 a4:2', 'e4b3:.5 f4#:.5 g4:2', 'd4:.5 e4b3:.5 f4#:3', 'e4b3:.5 f4#:.5 g4:2'],
     ['c5:.5 b4#1:.5 a4b4:.5 g4:.5 f4#1:1', 'e4#2:.5 f4#1:.5 g4:3', 'd4:.5 e4:.5 f4#1:2', 'b4:.5 a4b:.5 g4:.5 f4#1:.5 e4#1:1', 'b4:.5 c5#1:.5 d5#1:2', 'a4#1:.5 b4#1:.5 c5#1:4'],
@@ -486,6 +478,19 @@ function openStrings(cfg, k) {
   const B = BENT[cfg.pub], own = microSet(cfg); if (!B) return fr;
   return fr.map((f, j) => { const i = j % 7; return own[i] != null || !B[i].length ? f : B[i].length > 1 ? 0 : f * Math.pow(2, B[i][0] / 1200); }).filter(f => f);
 }
+/* The octave in which a reading is played. The scholars write anywhere between G and e'', and a reading turned round, with
+   string 1 as the lowest instead of the highest, moves by a ninth.
+   fitOctave: by how many octaves it has to be moved to stand where most of the scholars write and a harp is usually played:
+   with its lowest string within half an octave of c' (185 to 370 Hz). Of the readings as published this moves Monzo's alone,
+   which is written from G, an octave up; a reading turned round is brought back to where it was.
+   octaveFault: why it cannot be moved by n octaves: 'low', below the lowest string of a cello, or 'high', above c'''';
+   nothing if it can. As written it can always be played.
+   playOctave: what the listener wants ('auto' or a number), or, where that cannot be played, the nearest octave that can.
+   Retuning and microtuning do not count, so that nothing jumps while a string is being tuned. */
+const span = cfg => { const f = freqs(Object.assign({}, cfg, { micro: '' }), 0, 0).slice(1, 10); return [Math.min(...f), Math.max(...f)]; };
+function fitOctave(cfg) { const low = span(cfg)[0]; let n = 0; while (low * Math.pow(2, n) < 185) n++; while (low * Math.pow(2, n) >= 370) n--; return n; }
+function octaveFault(cfg, n) { const [a, b] = span(cfg), m = Math.pow(2, n); return n < 0 && a * m < 65 ? 'low' : n > 0 && b * m > 2100 ? 'high' : ''; }
+function playOctave(cfg, want) { if (want === 'auto') return fitOctave(cfg); while (want && octaveFault(cfg, want)) want -= Math.sign(want); return want; }
 /* frequency and spelling of any string number, extending the nine strings by octaves */
 function freqAt(fr, cfg, s) { let k = s, m = 1; const down = cfg.dir === 'desc'; while (k > 9) { k -= 7; m *= down ? 0.5 : 2; } while (k < 1) { k += 7; m *= down ? 2 : 0.5; } return fr[k] * m; }
 function noteAt(cfg, k, s) { let j = s, o = 0; const down = cfg.dir === 'desc'; while (j > 11) { j -= 7; o += down ? -1 : 1; } while (j < 1) { j += 7; o += down ? 1 : -1; } const n = noteOf(cfg, k, j); return { L: n.L, o: n.o + o, acc: n.acc }; }
@@ -519,4 +524,4 @@ const COLOPHON = [
   ['Krispijn 2002', '[an-nu]-ú za-am-ma-rum ša ni-id-kib-li za-l[u]-z[i …] šu ᴵam-mu-ra-bi']
 ];
 
-if (typeof module !== 'undefined') module.exports = { microOf, microSet, tuningNow, openStrings, COMMA, inflect, PUB, realizePub, freqAt, noteAt, stringOfPitch, TEMPER, realizeLines, unitsOf, DICH, CBS_PAIRS, CYCLE, TIGHTEN, FIFTHS_RING, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, alterations, tuningName, unclearOf, stepString, loosenString, stepPattern, centsOf, noteOf, helm, sci, freqs, intervalOf, greekOf, realize, lineSums, occurrences, units, runPath, LYR, C_A };
+if (typeof module !== 'undefined') module.exports = { microOf, microSet, tuningNow, openStrings, fitOctave, octaveFault, playOctave, COMMA, inflect, PUB, realizePub, freqAt, noteAt, stringOfPitch, TEMPER, realizeLines, unitsOf, DICH, CBS_PAIRS, CYCLE, TIGHTEN, FIFTHS_RING, READINGS, PRESETS, PRESET_ORDER, DEFAULT_CFG, alterations, tuningName, unclearOf, stepString, loosenString, stepPattern, centsOf, noteOf, helm, sci, freqs, intervalOf, greekOf, realize, lineSums, occurrences, units, runPath, LYR, C_A };

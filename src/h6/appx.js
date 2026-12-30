@@ -586,6 +586,12 @@ function plateDiff(id) {
 }
 const LINE_LEN = 6;
 function fragText(f, text) { const L = text === 'L' && LAR[f.id]; return L ? Object.assign({}, f, { mus: L.mus, west: '', lar: L }) : Object.assign({}, f, { lar: null, noLar: text === 'L' && f.mus.length > 0 }); }
+/* the pieces that have enough left to be heard as a tune, and how each author realised them: the text he used and his way
+   with the qualifiers. Everyone else's rules are applied to Laroche's text. */
+const fragTerms = f => f.mus.reduce((n, [, slots]) => n + slots.filter(x => DICH[x[0]]).length, 0), PIECES = FRAG.filter(f => fragTerms(f) >= 4).map(f => f.id);
+const FRAG_AS = { hagel: { text: 'L', qual: 'none', singles: false }, dumbrill: { text: 'D', qual: 'none', singles: false }, west: { text: 'D', qual: 'west', singles: true } };
+const fragAs = rule => ({ rule, text: 'L', qual: 'octave', singles: false, byRule: false, ...FRAG_AS[rule] });
+const TURN = PRESET_ORDER.filter(k => k !== 'gibson'), nextInTurn = k => TURN[(TURN.indexOf(k) + 1) % TURN.length]; // Gibson's reading is a tablature, not a tune
 function pieceCfg(o) { const rule = PRESETS[o.rule] && o.rule !== 'gibson' ? o.rule : 'west', qual = o.qual != null ? o.qual : rule === 'west' ? 'west' : rule === 'hagel' ? 'none' : 'octave', singles = o.singles != null ? o.singles : rule === 'west';
   const cfg = Object.assign({}, DEFAULT_CFG, PRESETS[rule].cfg, { reading: 'DL', qual, singles, pub: null }); if (o.gaps === 'join' || o.gaps === 'improv') { cfg.lineGap = 0; cfg.skipUnread = true; } return cfg; }
 function realizePiece(id, o = {}) {
@@ -624,4 +630,4 @@ function realizePiece(id, o = {}) {
   R.own = o.rule === 'hagel' && !!f.lar && gaps === 'asis'; return R;
 }
 
-if (typeof module !== 'undefined') module.exports = { SG, NUMG, parseWords, glyphOf, signName, H6_SPLIT, H6_GLOSS, H6_CLAUSES, COLO_WORDS, FRAG, FRAG_TERMS, fragLines, westSteps, fragStats, fragText, pieceCfg, realizePiece, corpus, fitsSigns, HAG_FIX, DUM05, plateDiff };
+if (typeof module !== 'undefined') module.exports = { SG, NUMG, parseWords, glyphOf, signName, H6_SPLIT, H6_GLOSS, H6_CLAUSES, COLO_WORDS, FRAG, FRAG_TERMS, fragLines, westSteps, fragStats, fragText, PIECES, fragTerms, fragAs, TURN, nextInTurn, pieceCfg, realizePiece, corpus, fitsSigns, HAG_FIX, DUM05, plateDiff };

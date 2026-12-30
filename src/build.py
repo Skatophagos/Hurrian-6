@@ -69,11 +69,12 @@ zh_rules = re.sub(r'([^{}]+)\{([^{}]*)\}', scope, extra.strip())
 css =en_css + '\n/* Chinese edition */\n' + ZH + '{' + zh_vars + '}\n' + zh_rules + '\n' + DE_RULES + '''
 /* Language switch */
 .langbar{display:flex;justify-content:flex-end;margin-top:-12px;margin-bottom:10px}
-.langsw{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;background:var(--panel)}
-.langsw button{font-family:var(--f-text);font-size:14px;line-height:1.2;padding:5px 12px;border:0;background:transparent;color:var(--ink2);cursor:pointer}
+.langsw{display:inline-flex;border:2px solid var(--lapis);border-radius:9px;overflow:hidden;background:var(--panel)}
+.langsw button{font-family:var(--f-text);font-size:16px;font-weight:700;line-height:1.2;padding:7px 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.langsw button:hover{background:var(--lapis-wash)}
 .langsw button[lang="zh-Hans"]{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
-.langsw button+button{border-left:1px solid var(--rule)}
-.langsw button[aria-pressed="true"]{background:var(--ink);color:var(--panel);cursor:default}
+.langsw button+button{border-left:1px solid var(--lapis)}
+.langsw button[aria-pressed="true"],.langsw button[aria-pressed="true"]:hover{background:var(--lapis);color:var(--bg);cursor:default}
 .langsw button:focus-visible{outline:2px solid var(--lapis);outline-offset:-2px}
 '''
 
@@ -90,11 +91,13 @@ zh_body = zh_body.replace(MAST, MAST + SWITCH)
 
 BOOT = '''<script>
 (function () {
-  var L = null;
-  try { var q = new URLSearchParams(location.search).get('lang'); if (/^(en|de|zh)$/.test(q)) L = q; } catch (e) {}
+  var L = null, H = null;
+  try { H = window.parent !== window && window.parent.H6HOST || null; } catch (e) {}
+  if (H) { L = H.lang; document.documentElement.classList.add('guest'); } // inside the Royal Game of Ur, see h6/ui.js
+  if (!L) try { var q = new URLSearchParams(location.search).get('lang'); if (/^(en|de|zh)$/.test(q)) L = q; } catch (e) {}
   if (!L) { try { var s = localStorage.getItem('h6-lang'); if (/^(en|de|zh)$/.test(s)) L = s; } catch (e) {} }
   if (!L) L = (/^(de|zh)\\b/i.exec(navigator.language || '') || ['en'])[0].toLowerCase();
-  try { localStorage.setItem('h6-lang', L); } catch (e) {}
+  if (!H) try { localStorage.setItem('h6-lang', L); } catch (e) {}
   window.H6_LANG = L;
   document.documentElement.lang = L === 'zh' ? 'zh-Hans' : L;
   var title = %s[L];
@@ -103,10 +106,10 @@ BOOT = '''<script>
 </script>''' % json.dumps({k: re.search(r'<title>(.*?)</title>', h).group(1) for k, h in (('de', de_head), ('zh', zh_head))}, ensure_ascii=False)
 
 FILES = {
-    'en': [('J-en-engine', 'h6/engine.js'), ('J-appx', 'h6/appx.js'), ('J-lar', 'h6/lar.js'), ('J-strings', 'h6/strings.js'), ('J-en-ui', 'h6/ui.js')],
-    'de': [('J-de-engine', 'h6de/engine.js'), ('J-appx', 'h6/appx.js'), ('J-lar', 'h6/lar.js'), ('J-strings', 'h6/strings.js'),
+    'en': [('J-en-engine', 'h6/engine.js'), ('J-appx', 'h6/appx.js'), ('J-lar', 'h6/lar.js'), ('J-strings', 'h6/strings.js'), ('J-perform', 'h6/perform.js'), ('J-en-ui', 'h6/ui.js')],
+    'de': [('J-de-engine', 'h6de/engine.js'), ('J-appx', 'h6/appx.js'), ('J-lar', 'h6/lar.js'), ('J-strings', 'h6/strings.js'), ('J-perform', 'h6/perform.js'),
            ('J-de-data', 'h6/de_data.js'), ('J-de-ui', 'h6de/ui.js')],
-    'zh': [('J-zh-engine', 'h6zh/engine.js'), ('J-appx', 'h6/appx.js'), ('J-lar', 'h6/lar.js'), ('J-strings', 'h6/strings.js'),
+    'zh': [('J-zh-engine', 'h6zh/engine.js'), ('J-appx', 'h6/appx.js'), ('J-lar', 'h6/lar.js'), ('J-strings', 'h6/strings.js'), ('J-perform', 'h6/perform.js'),
            ('J-zh-data', 'h6/zh_data.js'), ('J-zh-ui', 'h6zh/ui.js')],
 }
 blocks, seen = [], set()

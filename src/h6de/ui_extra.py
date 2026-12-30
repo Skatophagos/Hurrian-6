@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # German only: „…“ round values that the code inserts, and the decimal comma where a number is shown as text
 P = [
-('· ${(f * octaveOf(S.cfg, S.k)).toFixed(1)} Hz`', "· ${(f * octaveOf(S.cfg, S.k)).toFixed(1).replace('.', ',')} Hz`"),
+('· ${(f * octaveOf(S.cfg)).toFixed(1)} Hz`', "· ${(f * octaveOf(S.cfg)).toFixed(1).replace('.', ',')} Hz`"),
 ('<i>${esc(D.akk)}</i>, “${esc(D.gloss)}”</dd>', '<i>${esc(D.akk)}</i>, „${esc(D.gloss)}“</dd>'),
 ('<i>${esc(DICH[key].akk)}</i>, “${esc(DICH[key].gloss)}”<br>', '<i>${esc(DICH[key].akk)}</i>, „${esc(DICH[key].gloss)}“<br>'),
 ('<td class="wrap">“${esc(D.gloss)}”', '<td class="wrap">„${esc(D.gloss)}“'),

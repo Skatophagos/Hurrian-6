@@ -104,6 +104,8 @@ P = [
  'title="Laroche 只给出了这一块的摹本">Dumbrill 的文本</span>'),
 ('<span class="chip carn">notes bent by commas, as printed</span>',
  '<span class="chip carn">照谱面以音差弯音</span>'),
+("const OCT_TXT = { '-3': 'three octaves lower', '-2': 'two octaves lower', '-1': 'an octave lower', 0: 'as written', 1: 'an octave higher', 2: 'two octaves higher', 3: 'three octaves higher' }, OCT_AUTO = 'automatic (usual range)', OCT_IS = ', sounding ', OCT_NO = { low: ' (too low here)', high: ' (too high here)' };",
+ "const OCT_TXT = { '-3': '低三个八度', '-2': '低两个八度', '-1': '低八度', 0: '按记谱', 1: '高八度', 2: '高两个八度', 3: '高三个八度' }, OCT_AUTO = '自动（常用音区）', OCT_IS = '，实际', OCT_NO = { low: '（这里太低）', high: '（这里太高）' };"),
 ('<span class="chip">printed inflections left out</span>',
  '<span class="chip">不用谱面所印的弯音</span>'),
 ('<span class="chip carn">strings microtuned</span>',
