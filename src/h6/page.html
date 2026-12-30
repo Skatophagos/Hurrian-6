@@ -485,8 +485,9 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
 .frterms td.wrap{white-space:normal;min-width:200px}
 .frterms td:first-child{white-space:nowrap}
 .frag-list{display:grid;gap:14px;margin-top:22px}
-.fcard{border:1px solid var(--rule);border-radius:12px;background:var(--panel);padding:14px 16px;scroll-margin-top:calc(var(--strip,0px) + var(--tabs,60px) + 12px);min-width:0}.fcard.on{border-color:var(--lapis);box-shadow:0 0 0 1px var(--lapis)}
-.fcard header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px}
+.fcard{margin:0;scroll-margin-top:calc(var(--strip,0px) + var(--tabs,60px) + 12px);min-width:0}.fcard.on{box-shadow:0 0 0 2px var(--lapis)}
+.fold.fcard>summary{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:9px 12px 9px 18px}.fcard>summary::before{flex:none;margin-right:2px}.fcard>summary .btn{margin-left:auto;background:var(--panel)}.fcard-body{padding:14px 16px 16px}
+.fold>.fr-sum{margin:0;padding:14px 16px 16px}.fr-hint{margin:-4px 0 10px;font-size:15px}
 .fcard h4{font-family:var(--f-display);font-weight:400;font-size:24px;margin:0}
 .fcard .chips{display:flex;flex-wrap:wrap;gap:6px}
 .fcard-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
@@ -587,7 +588,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
 
 <div class="strip" id="strip"><div class="wrap"><div class="player" role="group" aria-label="Playing">
   <button id="playBtn" class="btn primary" type="button"><span class="ico">▶</span> Play</button>
-  <select id="loopSel" aria-label="Repeat"><option value="once">Play once</option><option value="one">Repeat</option><option value="all">All readings in turn</option></select>
+  <select id="loopSel" aria-label="Repeat"><option value="once">Play once</option><option value="one">Repeat</option><option value="all">All readings in turn</option><option value="rand">Readings at random</option></select>
   <label class="sl" for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" step="2" value="84"><output id="bpmOut" for="bpm">84</output></label>
   <label class="sl" for="human" title="Changes moments, strength and tone, never the notes. At none everything is even, just as the rules have it">Human touch <input type="range" id="human" min="0" max="100" step="5"><output id="humanOut" for="human"></output></label>
   <label class="sl" for="vol">Volume <input type="range" id="vol" min="0" max="100" step="5"><output id="volOut" for="vol"></output></label>
@@ -595,6 +596,7 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
 <div class="wrap"><div class="choice">
   <label for="pieceSel">Piece <select id="pieceSel"></select></label>
   <label for="readSel">Reading <select id="readSel"></select></label>
+  <label for="orderSel" id="orderLab" hidden>Order <select id="orderSel"><option value="row">as numbered</option><option value="mix">shuffled</option></select></label>
   <label for="lineSel" id="lineLab">Lines <select id="lineSel"></select></label>
   <span class="dur" id="durOut"></span>
 </div></div>
@@ -788,8 +790,9 @@ footer{border-top:1px solid var(--rule);padding-block:18px 28px;font-size:13.5px
         </div>
         <p class="fr-rule-note"><span id="frRuleNote"></span> <button class="btn small" type="button" id="frTake" hidden>Another filling</button></p>
       </section>
-      <div class="cards fr-sum" id="frSum" style="margin-top:12px"></div>
+      <details class="fold" id="frNum"><summary><b>The corpus in numbers</b><small>Primaries against secondaries, West’s and Hagel’s tests, composers, scribes and tunings</small><span class="do"><i>Show</i><i>Hide</i></span></summary><div class="cards fr-sum" id="frSum"></div></details>
       <h3>Catalogue</h3>
+      <p class="muted fr-hint">Every piece stands folded below the table. A row of the table opens it, and so does its own bar.</p>
       <div class="table-wrap"><table class="frtab" id="frTab"></table></div>
       <div class="frag-list" id="frList"></div>
       <h3>Words outside CBS 10996</h3>

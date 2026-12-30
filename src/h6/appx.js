@@ -592,6 +592,19 @@ const fragTerms = f => f.mus.reduce((n, [, slots]) => n + slots.filter(x => DICH
 const FRAG_AS = { hagel: { text: 'L', qual: 'none', singles: false }, dumbrill: { text: 'D', qual: 'none', singles: false }, west: { text: 'D', qual: 'west', singles: true } };
 const fragAs = rule => ({ rule, text: 'L', qual: 'octave', singles: false, byRule: false, ...FRAG_AS[rule] });
 const TURN = PRESET_ORDER.filter(k => k !== 'gibson'), nextInTurn = k => TURN[(TURN.indexOf(k) + 1) % TURN.length]; // Gibson's reading is a tablature, not a tune
+/* Several pieces one after another (the menu Piece), and what follows when a piece has been played to its end.
+   o: { list: '' or a name in LISTS, loop: 'once' | 'one' (the same rules again) | 'all' (the next scholar's) | 'rand' (a scholar's
+   drawn by lot), order: 'row' (as numbered) | 'mix' (shuffled) }; done: the pieces of a list that have had their turn.
+   follows: the next piece and the rules for it. ends: nothing follows. */
+const LISTS = { others: PIECES, all: ['h.6', ...PIECES] };
+const ends = (piece, o, done = []) => { const L = LISTS[o.list]; return o.loop === 'once' && (!L || (o.order === 'mix' ? L.every(x => x === piece || done.includes(x)) : L.indexOf(piece) === L.length - 1)); };
+function follows(piece, rule, o, done = [], rnd = Math.random) {
+  if (ends(piece, o, done)) return null;
+  const L = LISTS[o.list], pick = a => a[Math.floor(rnd() * a.length)]; let next = piece;
+  if (L && o.order === 'mix') { if (!done.includes(piece)) done.push(piece); let left = L.filter(x => !done.includes(x)); if (!left.length) { done.length = 0; left = L.filter(x => x !== piece); } next = pick(left); }
+  else if (L) next = L[(L.indexOf(piece) + 1) % L.length];
+  return { piece: next, rule: o.loop === 'all' ? nextInTurn(rule) : o.loop === 'rand' ? pick(TURN.filter(k => k !== rule)) : rule };
+}
 function pieceCfg(o) { const rule = PRESETS[o.rule] && o.rule !== 'gibson' ? o.rule : 'west', qual = o.qual != null ? o.qual : rule === 'west' ? 'west' : rule === 'hagel' ? 'none' : 'octave', singles = o.singles != null ? o.singles : rule === 'west';
   const cfg = Object.assign({}, DEFAULT_CFG, PRESETS[rule].cfg, { reading: 'DL', qual, singles, pub: null }); if (o.gaps === 'join' || o.gaps === 'improv') { cfg.lineGap = 0; cfg.skipUnread = true; } return cfg; }
 function realizePiece(id, o = {}) {
@@ -630,4 +643,4 @@ function realizePiece(id, o = {}) {
   R.own = o.rule === 'hagel' && !!f.lar && gaps === 'asis'; return R;
 }
 
-if (typeof module !== 'undefined') module.exports = { SG, NUMG, parseWords, glyphOf, signName, H6_SPLIT, H6_GLOSS, H6_CLAUSES, COLO_WORDS, FRAG, FRAG_TERMS, fragLines, westSteps, fragStats, fragText, PIECES, fragTerms, fragAs, TURN, nextInTurn, pieceCfg, realizePiece, corpus, fitsSigns, HAG_FIX, DUM05, plateDiff };
+if (typeof module !== 'undefined') module.exports = { SG, NUMG, parseWords, glyphOf, signName, H6_SPLIT, H6_GLOSS, H6_CLAUSES, COLO_WORDS, FRAG, FRAG_TERMS, fragLines, westSteps, fragStats, fragText, PIECES, fragTerms, fragAs, TURN, nextInTurn, LISTS, follows, ends, pieceCfg, realizePiece, corpus, fitsSigns, HAG_FIX, DUM05, plateDiff };

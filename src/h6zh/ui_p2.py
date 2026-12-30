@@ -33,4 +33,6 @@ P = [
  '${id}，残片（${fragTerms(FRAG[fiOf(id)])} 个术语）'),
 ("OWN = 'Your settings'",
  "OWN = '你的设置'"),
+("LIST_TXT = [['all', n => `h.6 and the other pieces (${n})`], ['others', n => `the other pieces, one after another (${n})`]]",
+ "LIST_TXT = [['all', n => `h.6 和其他各件（${n}）`], ['others', n => `其他各件，依次播放（${n}）`]]"),
 ]

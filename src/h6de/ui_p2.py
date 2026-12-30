@@ -47,4 +47,6 @@ P = [
  '${id}, ein Bruchstück (${fragTerms(FRAG[fiOf(id)])} Termini)'),
 ("OWN = 'Your settings'",
  "OWN = 'Ihre Einstellungen'"),
+("LIST_TXT = [['all', n => `h.6 and the other pieces (${n})`], ['others', n => `the other pieces, one after another (${n})`]]",
+ "LIST_TXT = [['all', n => `h.6 und die anderen Stücke (${n})`], ['others', n => `die anderen Stücke nacheinander (${n})`]]"),
 ]
